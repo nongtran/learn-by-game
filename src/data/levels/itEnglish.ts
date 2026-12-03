@@ -3,7 +3,7 @@ import { Level } from '@/types/curriculum';
 export const IT_ENGLISH_LEVELS: Level[] = [
   {
     id: 'it-1-daily-standup',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'basic',
     order: 1,
     title: 'Crisp Daily Standups (60-Second Formula)',
@@ -49,7 +49,7 @@ export const IT_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'it-2-pr-commits',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'basic',
     order: 2,
     title: 'Clear Commit Messages & PR Descriptions',
@@ -107,7 +107,7 @@ Testing: Added unit + integration tests; verified 10 concurrent retries charge o
   },
   {
     id: 'it-3-code-review',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'intermediate',
     order: 3,
     title: 'Constructive Code Review English',
@@ -167,7 +167,7 @@ Testing: Added unit + integration tests; verified 10 concurrent retries charge o
   },
   {
     id: 'it-4-architecture-tradeoffs',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'intermediate',
     order: 4,
     title: 'Explaining Architecture & Trade-offs',
@@ -204,7 +204,7 @@ Testing: Added unit + integration tests; verified 10 concurrent retries charge o
   },
   {
     id: 'it-5-incident-war-room',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'advanced',
     order: 5,
     title: 'Leading SEV-1 War Rooms & Blameless Postmortems',
@@ -266,7 +266,7 @@ Testing: Added unit + integration tests; verified 10 concurrent retries charge o
   },
   {
     id: 'it-6-tech-interview',
-    trackId: 'it-english',
+    trackId: 'english',
     tier: 'advanced',
     order: 6,
     title: 'Acing Global Tech Interviews (STAR & Think-Aloud)',

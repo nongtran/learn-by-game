@@ -73,7 +73,7 @@ export default function HomePage() {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
               <Sparkles className="h-3.5 w-3.5" />
-              10 Learning Tracks · Basic → Intermediate → Advanced
+              8 Learning Tracks · Basic → Intermediate → Advanced
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Master Engineering by{' '}

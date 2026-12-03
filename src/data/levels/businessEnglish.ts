@@ -3,7 +3,7 @@ import { Level } from '@/types/curriculum';
 export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   {
     id: 'biz-1-executive-email',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'basic',
     order: 1,
     title: 'BLUF Emails: Clear, Concise & Actionable',
@@ -50,7 +50,7 @@ export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'biz-2-meetings',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'basic',
     order: 2,
     title: 'Meeting Fluency: Clarifying & Summarizing',
@@ -103,7 +103,7 @@ export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'biz-3-polite-pushback',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'intermediate',
     order: 3,
     title: 'Diplomacy & Pushing Back Politely',
@@ -161,7 +161,7 @@ export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'biz-4-presentations',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'intermediate',
     order: 4,
     title: 'Data Storytelling & Executive Presentations',
@@ -203,7 +203,7 @@ export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'biz-5-negotiation',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'advanced',
     order: 5,
     title: 'Win-Win Negotiation & Framing Value',
@@ -265,7 +265,7 @@ export const BUSINESS_ENGLISH_LEVELS: Level[] = [
   },
   {
     id: 'biz-6-stakeholder-alignment',
-    trackId: 'business-english',
+    trackId: 'english',
     tier: 'advanced',
     order: 6,
     title: 'Executive Presence & Crisis Communication',

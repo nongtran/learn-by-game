@@ -10,6 +10,24 @@ import { ENGLISH_LEVELS } from './levels/english';
 import { BUSINESS_ENGLISH_LEVELS } from './levels/businessEnglish';
 import { IT_ENGLISH_LEVELS } from './levels/itEnglish';
 
+const TIER_RANK: Record<Tier, number> = {
+  basic: 0,
+  intermediate: 1,
+  advanced: 2,
+};
+
+const COMBINED_ENGLISH_LEVELS: Level[] = [
+  ...ENGLISH_LEVELS,
+  ...BUSINESS_ENGLISH_LEVELS,
+  ...IT_ENGLISH_LEVELS,
+]
+  .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.order - b.order)
+  .map((level, idx) => ({
+    ...level,
+    trackId: 'english' as TrackId,
+    order: idx + 1,
+  }));
+
 export const ALL_LEVELS: Level[] = [
   ...JAVA_LEVELS,
   ...ALGORITHMS_LEVELS,
@@ -18,9 +36,7 @@ export const ALL_LEVELS: Level[] = [
   ...AWS_CLOUD_LEVELS,
   ...DEVOPS_LEVELS,
   ...DATABASE_LEVELS,
-  ...ENGLISH_LEVELS,
-  ...BUSINESS_ENGLISH_LEVELS,
-  ...IT_ENGLISH_LEVELS,
+  ...COMBINED_ENGLISH_LEVELS,
 ];
 
 export function getLevelsByTrack(trackId: TrackId): Level[] {

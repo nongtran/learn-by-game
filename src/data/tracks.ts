@@ -80,36 +80,14 @@ export const TRACKS: TrackMeta[] = [
   },
   {
     id: 'english',
-    title: 'English Fluency',
+    title: 'English: Fluency, Business & IT',
     shortTitle: 'English',
-    tagline: 'Core Grammar, Tenses, Phrasal Verbs & Natural Expression',
+    tagline: 'Everyday English, Business Communication & Tech English in One Track',
     description:
-      'Build rock-solid everyday English from Basic sentence patterns and prepositions to Intermediate phrasal verbs and Advanced natural idioms.',
+      'Master core English grammar & phrasal verbs, executive emails & negotiation, plus daily standups, PR reviews, architecture pitches, and tech interviews.',
     accent: 'indigo',
     icon: 'languages',
-    skills: ['Tenses', 'Prepositions', 'Phrasal Verbs', 'Conditionals', 'Linking Words', 'Natural Fluency'],
-  },
-  {
-    id: 'business-english',
-    title: 'Business English',
-    shortTitle: 'Business EN',
-    tagline: 'Emails, Meetings, Presentations, Diplomacy & Executive Negotiation',
-    description:
-      'Write crisp executive emails, lead meetings confidently, push back politely, tell stories with data, and negotiate win-win outcomes.',
-    accent: 'teal',
-    icon: 'briefcase',
-    skills: ['Emails', 'Meetings', 'Presentations', 'Polite Pushback', 'Negotiation', 'Stakeholders'],
-  },
-  {
-    id: 'it-english',
-    title: 'English for IT Guys',
-    shortTitle: 'IT English',
-    tagline: 'Standups, PR Reviews, Architecture Discussions, War Rooms & Tech Interviews',
-    description:
-      'Communicate like a senior global engineer: give crisp standups, write constructive code reviews, explain trade-offs, and ace technical interviews.',
-    accent: 'fuchsia',
-    icon: 'message-square-code',
-    skills: ['Daily Standup', 'PR & Commits', 'Code Review', 'Architecture Pitch', 'Incident Comms', 'Tech Interviews'],
+    skills: ['Core English', 'Business Emails', 'Meetings & Pushback', 'Standups & PRs', 'Code Review', 'Tech Interviews'],
   },
 ];
 
