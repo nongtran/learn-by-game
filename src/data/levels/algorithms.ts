@@ -1,0 +1,436 @@
+import { Level } from '@/types/curriculum';
+
+export const ALGORITHMS_LEVELS: Level[] = [
+  {
+    id: 'algo-1-two-pointers',
+    trackId: 'algorithms',
+    tier: 'basic',
+    order: 1,
+    title: 'Two Pointers on Sorted Arrays',
+    subtitle: 'Collapse O(n²) nested loops into a sleek O(n) scan',
+    estimatedMinutes: 4,
+    xpReward: 100,
+    lesson: [
+      {
+        title: 'Squeezing from Both Ends',
+        badge: 'O(n) Pattern',
+        body: 'When an array is sorted, place Left (L) at the start and Right (R) at the end. If `arr[L] + arr[R]` is too big, moving R left guarantees a smaller sum. If too small, moving L right guarantees a larger sum.',
+        diagram: {
+          nodes: [
+            { id: 'l', label: 'L → [2]', sub: 'Smallest value', tone: 'blue' },
+            { id: 'm', label: '[5, 7, 11]', sub: 'Search space shrinks', tone: 'slate' },
+            { id: 'r', label: '[15] ← R', sub: 'Largest value', tone: 'amber' },
+          ],
+          flow: 'Sum > target? Move R left. Sum < target? Move L right. Each element visited at most once!',
+        },
+        analogy: 'Looking for two books whose prices total $20 on a price-sorted shelf: start with the cheapest and most expensive, and step inward.',
+        pitfall: 'Two Pointers for target sum ONLY works if the array is sorted! Otherwise use a HashMap.',
+        takeaway: 'Sorted array + pair target = Two Pointers in O(n) time and O(1) extra space.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Find two numbers in the sorted array `[2, 5, 7, 11, 15]` that sum to Target = 12 using Two Pointers.',
+      complexityBadge: 'O(n) time · O(1) space',
+      steps: [
+        {
+          visualTitle: 'Sorted Array — Target Sum = 12',
+          items: [
+            { label: 'idx 0', value: 2, state: 'active' },
+            { label: 'idx 1', value: 5 },
+            { label: 'idx 2', value: 7 },
+            { label: 'idx 3', value: 11 },
+            { label: 'idx 4', value: 15, state: 'active' },
+          ],
+          pointers: [
+            { index: 0, label: 'L', color: 'cyan' },
+            { index: 4, label: 'R', color: 'amber' },
+          ],
+          question: 'Current sum = 2 + 15 = 17 (too big for 12). Which pointer should move?',
+          options: [
+            { id: 'r-left', label: 'Move R left (R = 3)', detail: 'Reduces sum using sorted order' },
+            { id: 'l-right', label: 'Move L right (L = 1)', detail: 'Would make the sum even larger!' },
+          ],
+          correctOptionId: 'r-left',
+          explanation: 'Since 17 > 12, moving R left to 11 lowers the sum without missing any valid pair.',
+        },
+        {
+          visualTitle: 'Next State — Target Sum = 12',
+          items: [
+            { label: 'idx 0', value: 2, state: 'active' },
+            { label: 'idx 1', value: 5 },
+            { label: 'idx 2', value: 7 },
+            { label: 'idx 3', value: 11, state: 'active' },
+            { label: 'idx 4', value: 15, state: 'eliminated' },
+          ],
+          pointers: [
+            { index: 0, label: 'L', color: 'cyan' },
+            { index: 3, label: 'R', color: 'amber' },
+          ],
+          question: 'Current sum = 2 + 11 = 13 (still > 12). What is your next move?',
+          options: [
+            { id: 'r-left-2', label: 'Move R left (R = 2 → value 7)', detail: 'New sum: 2 + 7 = 9' },
+            { id: 'l-right-2', label: 'Move L right (L = 1 → value 5)', detail: 'New sum: 5 + 11 = 16' },
+          ],
+          correctOptionId: 'r-left-2',
+          explanation: '13 > 12, so we move R left to 7. Next step 2 + 7 = 9 (< 12), moving L to 5 finds 5 + 7 = 12!',
+        },
+      ],
+    },
+    hints: [
+      'Because the array is sorted ascending, moving R left decreases the sum.',
+      'Moving L right increases the sum.',
+    ],
+    ahaCard: {
+      headline: 'Sorted Order Lets You Eliminate Whole Rows of Pairs',
+      mentalModel: 'Every single step discards either the current L or current R forever — guaranteeing O(n).',
+      whenToUse: 'Pair sums, container with most water, palindrome checks, and deduplicating sorted arrays.',
+    },
+  },
+  {
+    id: 'algo-2-sliding-window',
+    trackId: 'algorithms',
+    tier: 'basic',
+    order: 2,
+    title: 'Sliding Window Technique',
+    subtitle: 'Reuse previous work instead of recounting every subarray',
+    estimatedMinutes: 4,
+    xpReward: 100,
+    lesson: [
+      {
+        title: 'Add One In, Drop One Out',
+        badge: 'Subarray Pattern',
+        body: 'To find the maximum sum of any 3 consecutive elements, don’t re-sum all 3 elements at each step. Simply subtract the element leaving on the left and add the new element entering on the right!',
+        diagram: {
+          nodes: [
+            { id: 'out', label: 'Drop arr[i-k]', sub: '- leftmost item', tone: 'rose' },
+            { id: 'win', label: 'Window Sum', sub: 'O(1) update', tone: 'blue' },
+            { id: 'in', label: 'Add arr[i]', sub: '+ new rightmost item', tone: 'emerald' },
+          ],
+          flow: 'Brute force O(n·k) → Sliding Window O(n)',
+        },
+        analogy: 'Counting passengers on a moving train car: just track who boards and who steps off.',
+        takeaway: 'Contiguous subarray / substring problems almost always scream Sliding Window.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Find the maximum sum of any contiguous subarray of size k = 3 in `[4, 2, 1, 7, 8, 1]`.',
+      complexityBadge: 'O(n) time · O(1) space',
+      steps: [
+        {
+          visualTitle: 'Window [4, 2, 1] → Sum = 7. Slide Right by 1!',
+          items: [
+            { label: 'out', value: 4, state: 'eliminated' },
+            { label: 'in win', value: 2, state: 'active' },
+            { label: 'in win', value: 1, state: 'active' },
+            { label: 'entering', value: 7, state: 'highlight' },
+            { label: 'idx 4', value: 8 },
+            { label: 'idx 5', value: 1 },
+          ],
+          question: 'Previous window sum was 7. How do we compute the new window `[2, 1, 7]` in O(1)?',
+          options: [
+            { id: 'slide', label: '7 - 4 + 7 = 10', detail: 'Subtract leaving element (4), add entering element (7)' },
+            { id: 'wrong1', label: '7 + 7 = 14', detail: 'Forgot to subtract the element leaving the window' },
+          ],
+          correctOptionId: 'slide',
+          explanation: 'Exact! Subtracting 4 and adding 7 gives 10 in constant O(1) time.',
+        },
+        {
+          visualTitle: 'Slide to [1, 7, 8] — Current Sum = 10',
+          items: [
+            { label: 'idx 0', value: 4, state: 'eliminated' },
+            { label: 'out', value: 2, state: 'eliminated' },
+            { label: 'in win', value: 1, state: 'active' },
+            { label: 'in win', value: 7, state: 'active' },
+            { label: 'entering', value: 8, state: 'found' },
+            { label: 'idx 5', value: 1 },
+          ],
+          question: 'What is the new window sum for `[1, 7, 8]`?',
+          options: [
+            { id: '16', label: '10 - 2 + 8 = 16', detail: 'New maximum found!' },
+            { id: '18', label: '10 + 8 = 18', detail: 'Forgot to drop 2' },
+          ],
+          correctOptionId: '16',
+          explanation: '10 - 2 + 8 = 16, which is the maximum subarray sum of length 3!',
+        },
+      ],
+    },
+    hints: ['Formula: `newSum = oldSum - arr[left] + arr[right]`.'],
+    ahaCard: {
+      headline: 'Slide, Don’t Recalculate',
+      mentalModel: 'A sliding window carries state forward in O(1) per step instead of restarting from scratch.',
+      whenToUse: 'Max subarray sum, longest substring without repeating characters, rate-limit sliding windows.',
+    },
+  },
+  {
+    id: 'algo-3-binary-search',
+    trackId: 'algorithms',
+    tier: 'intermediate',
+    order: 3,
+    title: 'Binary Search & Halving Space',
+    subtitle: 'Search 1,000,000,000 items in just 30 comparisons',
+    estimatedMinutes: 4,
+    xpReward: 150,
+    lesson: [
+      {
+        title: 'Cut the Search Space in Half Every Step',
+        badge: 'O(log n)',
+        body: 'Binary Search checks the middle element `mid = left + (right - left) / 2`. If `arr[mid] < target`, the entire left half (including mid) is eliminated instantly!',
+        diagram: {
+          nodes: [
+            { id: 'n1', label: '1,000,000 items', sub: 'Step 0', tone: 'slate' },
+            { id: 'n2', label: '500,000 items', sub: 'Step 1', tone: 'blue' },
+            { id: 'n3', label: '1 item found!', sub: 'Only ~20 steps total', tone: 'emerald' },
+          ],
+          flow: 'Doubling input size adds only ONE extra comparison!',
+        },
+        pitfall: 'In Java/C++, `(left + right) / 2` can overflow 32-bit int! Always write `left + (right - left) / 2`.',
+        takeaway: 'Whenever the search space is monotonic (sorted or False…False, True…True), Binary Search runs in O(log n).',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Locate Target = 42 in sorted array `[5, 12, 19, 28, 35, 42, 60]` using Binary Search.',
+      complexityBadge: 'O(log n)',
+      steps: [
+        {
+          visualTitle: 'L = 0, R = 6 → mid = 3 (value 28)',
+          items: [
+            { label: '0', value: 5 },
+            { label: '1', value: 12 },
+            { label: '2', value: 19 },
+            { label: '3 (mid)', value: 28, state: 'active' },
+            { label: '4', value: 35 },
+            { label: '5', value: 42 },
+            { label: '6', value: 60 },
+          ],
+          pointers: [
+            { index: 0, label: 'L', color: 'cyan' },
+            { index: 3, label: 'mid', color: 'emerald' },
+            { index: 6, label: 'R', color: 'amber' },
+          ],
+          question: 'arr[mid] = 28 < 42. How do we update our bounds?',
+          options: [
+            { id: 'l-mid-1', label: 'left = mid + 1 (L = 4)', detail: 'Discard indices 0..3' },
+            { id: 'r-mid-1', label: 'right = mid - 1 (R = 2)', detail: 'Would discard 42!' },
+          ],
+          correctOptionId: 'l-mid-1',
+          explanation: 'Since 28 < 42, 42 cannot be at index 3 or left of it. Setting L = 4 halves the search space.',
+        },
+        {
+          visualTitle: 'L = 4, R = 6 → mid = 5',
+          items: [
+            { label: '0', value: 5, state: 'eliminated' },
+            { label: '1', value: 12, state: 'eliminated' },
+            { label: '2', value: 19, state: 'eliminated' },
+            { label: '3', value: 28, state: 'eliminated' },
+            { label: '4', value: 35 },
+            { label: '5 (mid)', value: 42, state: 'found' },
+            { label: '6', value: 60 },
+          ],
+          pointers: [
+            { index: 4, label: 'L', color: 'cyan' },
+            { index: 5, label: 'mid', color: 'emerald' },
+            { index: 6, label: 'R', color: 'amber' },
+          ],
+          question: 'Found 42 at index 5 in only 2 steps! Why is `left + (right - left) / 2` preferred over `(left + right) / 2`?',
+          options: [
+            { id: 'overflow', label: 'Prevents 32-bit integer overflow', detail: 'When left + right > 2,147,483,647' },
+            { id: 'faster', label: 'Runs in O(1) instead of O(log n)', detail: 'Complexity is still O(log n)' },
+          ],
+          correctOptionId: 'overflow',
+          explanation: 'Correct! Famous bug that even lived in Java’s JDK `Arrays.binarySearch` for 9 years.',
+        },
+      ],
+    },
+    hints: ['Compare `arr[mid]` with target: if smaller, search right (`left = mid + 1`).'],
+    ahaCard: {
+      headline: 'Monotonic = Binary Searchable',
+      mentalModel: 'Every guess eliminates 50% of remaining candidates — 1 billion items take only 30 guesses.',
+      whenToUse: 'Sorted arrays, B-Tree index pages, git bisect, and "find minimum capacity that works" problems.',
+    },
+  },
+  {
+    id: 'algo-4-bfs-dfs',
+    trackId: 'algorithms',
+    tier: 'intermediate',
+    order: 4,
+    title: 'Trees & Graphs: BFS vs. DFS',
+    subtitle: 'Queue for shortest path, Stack/Recursion for deep exploration',
+    estimatedMinutes: 5,
+    xpReward: 150,
+    lesson: [
+      {
+        title: 'BFS (Ripple) vs. DFS (Maze Runner)',
+        badge: 'Graph Traversal',
+        body: 'Breadth-First Search (BFS) uses a FIFO Queue to explore level-by-level — guaranteeing the shortest path in unweighted graphs. Depth-First Search (DFS) uses a Stack/Recursion to plunge down one branch fully before backtracking.',
+        diagram: {
+          nodes: [
+            { id: 'bfs', label: 'BFS = Queue (FIFO)', sub: 'Shortest path (unweighted)', tone: 'blue' },
+            { id: 'dfs', label: 'DFS = Stack / Recursion', sub: 'Cycle detection & backtracking', tone: 'violet' },
+            { id: 'vis', label: 'Visited Set', sub: 'Prevents infinite loops!', tone: 'emerald' },
+          ],
+          flow: 'Always mark nodes visited when enqueuing in BFS to avoid duplicate work',
+        },
+        pitfall: 'Forgetting a `visited` Set on a graph with cycles causes an infinite loop or StackOverflowError!',
+        takeaway: 'Need shortest hops in an unweighted graph? Pick BFS + Queue. Need all paths or cycle detection? Pick DFS.',
+      },
+    ],
+    game: {
+      engine: 'code-lab',
+      subMode: 'sequence',
+      language: 'Pseudocode / Java',
+      prompt:
+        'Assemble a bug-free BFS shortest-path loop to find the fewest hops from `start` to `target` in an unweighted graph.',
+      blocks: [
+        { id: 'q3', code: 'Node curr = queue.poll();', comment: 'Dequeue closest unexpanded node' },
+        { id: 'q1', code: 'queue.add(start); visited.add(start);', comment: 'Initialize Queue & Visited' },
+        { id: 'q5', code: 'for (Node n : curr.neighbors) if (visited.add(n)) queue.add(n);', comment: 'Mark visited & enqueue neighbors' },
+        { id: 'q2', code: 'while (!queue.isEmpty()) {', comment: 'Explore level-by-level' },
+        { id: 'q4', code: 'if (curr == target) return distance;', comment: 'First time we see target = shortest path!' },
+      ],
+      correctOrder: ['q1', 'q2', 'q3', 'q4', 'q5'],
+    },
+    hints: [
+      'Initialize queue & visited before the while loop.',
+      'Dequeue `curr`, check if it is `target`, then enqueue unvisited neighbors.',
+    ],
+    ahaCard: {
+      headline: 'BFS = Queue = Shortest Unweighted Path',
+      mentalModel: 'BFS expands like ripples in a pond: distance 1, then 2, then 3.',
+      whenToUse: 'Social network degrees of separation, grid shortest path, level-order tree traversal.',
+    },
+  },
+  {
+    id: 'algo-5-dp',
+    trackId: 'algorithms',
+    tier: 'advanced',
+    order: 5,
+    title: 'Dynamic Programming Table Builder',
+    subtitle: 'Turn exponential recursion into linear/polynomial tables',
+    estimatedMinutes: 5,
+    xpReward: 200,
+    lesson: [
+      {
+        title: 'Remember Subproblems So You Never Recompute Them',
+        badge: 'Dynamic Programming',
+        body: 'DP works when a problem has (1) Optimal Substructure and (2) Overlapping Subproblems. For Climbing Stairs (1 or 2 steps at a time), `dp[i] = dp[i-1] + dp[i-2]`.',
+        diagram: {
+          nodes: [
+            { id: 'd1', label: 'dp[1] = 1', sub: '[1]', tone: 'slate' },
+            { id: 'd2', label: 'dp[2] = 2', sub: '[1+1, 2]', tone: 'blue' },
+            { id: 'd3', label: 'dp[3] = 3', sub: 'dp[2] + dp[1]', tone: 'amber' },
+            { id: 'd4', label: 'dp[4] = 5', sub: 'dp[3] + dp[2]', tone: 'emerald' },
+          ],
+          flow: 'Naive recursion O(2^n) → DP Tabulation O(n)',
+        },
+        takeaway: 'Define your state `dp[i]`, write the recurrence transition, and fill base cases first.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Fill the Coin Change DP table (minimum coins to make amount) using coins `[1, 3, 4]` for Target = 6.',
+      complexityBadge: 'O(amount × coins)',
+      steps: [
+        {
+          visualTitle: 'DP Table — Coins = [1, 3, 4]',
+          items: [
+            { label: 'dp[0]', value: 0, state: 'found' },
+            { label: 'dp[1]', value: 1, state: 'found' },
+            { label: 'dp[2]', value: 2, state: 'found' },
+            { label: 'dp[3]', value: 1, state: 'found' },
+            { label: 'dp[4]', value: 1, state: 'found' },
+            { label: 'dp[5]', value: 2, state: 'found' },
+            { label: 'dp[6]', value: '?', state: 'active' },
+          ],
+          question: 'Greedy would pick 4 + 1 + 1 (3 coins). What is the TRUE minimum `dp[6]` using `1 + min(dp[6-1], dp[6-3], dp[6-4])`?',
+          options: [
+            { id: '2', label: '2 coins (3 + 3)', detail: '1 + dp[3] = 1 + 1 = 2' },
+            { id: '3', label: '3 coins (4 + 1 + 1)', detail: 'Greedy trap! Not optimal' },
+          ],
+          correctOptionId: '2',
+          explanation: 'Boom! Greedy fails on [1, 3, 4] for 6, but DP checks all choices (`1 + dp[3] = 2`) and finds the true optimum!',
+        },
+      ],
+    },
+    hints: ['Check all three coins: `1 + dp[5] = 3`, `1 + dp[3] = 2`, `1 + dp[2] = 3`. Take the minimum!'],
+    ahaCard: {
+      headline: 'DP Explores All Subproblems Without Repeating Work',
+      mentalModel: 'When greedy gets trapped by local optima, a DP table remembers every subproblem answer.',
+      whenToUse: 'Knapsack, coin change, edit distance, longest common subsequence, shortest path DAGs.',
+    },
+  },
+  {
+    id: 'algo-6-dijkstra',
+    trackId: 'algorithms',
+    tier: 'advanced',
+    order: 6,
+    title: 'Dijkstra’s Shortest Path',
+    subtitle: 'Find minimum-cost routes in weighted networks using a Min-Heap',
+    estimatedMinutes: 5,
+    xpReward: 200,
+    lesson: [
+      {
+        title: 'Priority Queue Always Pops the Cheapest Frontier',
+        badge: 'Weighted Graphs',
+        body: 'Unlike BFS (unweighted), Dijkstra handles positive edge weights (e.g., network latency in ms) by using a Min-Heap (PriorityQueue) to always expand the node with the smallest known distance first.',
+        diagram: {
+          nodes: [
+            { id: 'a', label: 'Start A (0ms)', sub: 'Pop min from Heap', tone: 'emerald' },
+            { id: 'b', label: 'B (2ms)', sub: 'Relax edges', tone: 'blue' },
+            { id: 'c', label: 'C (5ms via B)', sub: 'Beats direct 9ms!', tone: 'amber' },
+          ],
+          flow: 'Time Complexity: O((V + E) log V) with a binary Min-Heap',
+        },
+        pitfall: 'Dijkstra breaks with NEGATIVE edge weights! Use Bellman-Ford if negative weights exist.',
+        takeaway: 'Weighted graph + non-negative edges = Dijkstra + Min-Heap.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Route a packet from Node A to Node D with minimum latency. Edges: A→B(2), A→C(6), B→C(3), B→D(8), C→D(1).',
+      complexityBadge: 'O((V + E) log V)',
+      steps: [
+        {
+          visualTitle: 'Popped A (0). Neighbors relaxed: B=2, C=6. Next Pop: B (2)',
+          items: [
+            { label: 'A', value: '0ms', state: 'found' },
+            { label: 'B (curr)', value: '2ms', state: 'active' },
+            { label: 'C', value: '6ms', state: 'highlight' },
+            { label: 'D', value: '∞', state: 'default' },
+          ],
+          question: 'From B (2ms), edge B→C costs 3ms (total 5ms). What happens to C’s distance?',
+          options: [
+            { id: 'relax', label: 'Update C to 5ms (2 + 3 < 6)', detail: 'Relaxation finds a cheaper path via B' },
+            { id: 'keep', label: 'Keep C at 6ms', detail: 'Direct edge is slower than A→B→C' },
+          ],
+          correctOptionId: 'relax',
+          explanation: 'Relaxation updates C from 6ms to 5ms, and sets D to 2 + 8 = 10ms.',
+        },
+        {
+          visualTitle: 'Next Min-Heap Pop: C (5ms) vs D (10ms)',
+          items: [
+            { label: 'A', value: '0ms', state: 'found' },
+            { label: 'B', value: '2ms', state: 'found' },
+            { label: 'C (curr)', value: '5ms', state: 'active' },
+            { label: 'D', value: '10ms', state: 'highlight' },
+          ],
+          question: 'From C (5ms), edge C→D costs 1ms. What is the final shortest latency to D?',
+          options: [
+            { id: '6ms', label: '6ms (A → B → C → D)', detail: '5 + 1 = 6ms beats 10ms!' },
+            { id: '10ms', label: '10ms (A → B → D)', detail: 'Fewer hops, but higher latency' },
+          ],
+          correctOptionId: '6ms',
+          explanation: 'Correct! Even though A→B→C→D has 3 hops, its total latency is only 6ms!',
+        },
+      ],
+    },
+    hints: ['Always relax: if `dist[u] + weight(u,v) < dist[v]`, update `dist[v]`.'],
+    ahaCard: {
+      headline: 'Min-Heap Guarantees Finality on Positive Weights',
+      mentalModel: 'The moment Dijkstra pops a node from the Min-Heap, its shortest path is locked in forever.',
+      whenToUse: 'GPS navigation, network packet routing (OSPF), flight/delivery cost minimization.',
+    },
+  },
+];

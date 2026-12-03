@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light Mode Tokens */
+  :root {
+    color-scheme: light;
+    --surface-950: 248 250 252; /* slate-50 */
+    --surface-900: 255 255 255; /* white */
+    --surface-800: 241 245 249; /* slate-100 */
+    --surface-700: 226 232 240; /* slate-200 */
+  }
+
+  /* Dark Mode Tokens */
+  html.dark {
+    color-scheme: dark;
+    --surface-950: 7 11 20;
+    --surface-900: 13 19 33;
+    --surface-800: 21 30 50;
+    --surface-700: 30 41 66;
+  }
+
+  body {
+    @apply bg-surface-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 transition-colors duration-200;
+    background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+      radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.08), transparent 35%),
+      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 40%);
+  }
+
+  html:not(.dark) body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.08), transparent 38%),
+      radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.07), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 42%);
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-surface-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-none;
+  }
+  .glass-panel {
+    @apply bg-surface-800/80 dark:bg-surface-800/60 backdrop-blur-sm border border-slate-200 dark:border-slate-700/60 rounded-xl;
+  }
+  .grid-bg {
+    background-size: 28px 28px;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  }
+  html.dark .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  }
+}
+
+/* Light-mode semantic contrast adaptation so every card, badge, and engine stays WCAG AA+ crisp */
+html:not(.dark) header {
+  border-color: rgb(226 232 240);
+}
+
+html:not(.dark) footer {
+  border-color: rgb(226 232 240);
+  color: rgb(100 116 139);
+}
+
+html:not(.dark) .text-white:not(.keep-white):not([class*="bg-gradient-to-"]):not([class*="bg-violet-500"]):not([class*="bg-rose-500"]):not([class*="bg-cyan-500"]):not([class*="bg-emerald-500"]) {
+  color: rgb(15 23 42);
+}
+
+html:not(.dark) [class*="bg-gradient-to-"] .text-white,
+html:not(.dark) [class*="bg-violet-500"] .text-white,
+html:not(.dark) [class*="bg-rose-500"] .text-white {
+  color: rgb(255 255 255);
+}
+
+html:not(.dark) .text-slate-100,
+html:not(.dark) .text-slate-200 {
+  color: rgb(30 41 59);
+}
+
+html:not(.dark) .text-slate-300 {
+  color: rgb(51 65 85);
+}
+
+html:not(.dark) .text-slate-400 {
+  color: rgb(100 116 139);
+}
+
+html:not(.dark) .border-slate-700,
+html:not(.dark) .border-slate-700\/80,
+html:not(.dark) .border-slate-700\/70,
+html:not(.dark) .border-slate-800,
+html:not(.dark) .border-slate-800\/80 {
+  border-color: rgb(203 213 225);
+}
+
+html:not(.dark) .text-cyan-100,
+html:not(.dark) .text-cyan-200,
+html:not(.dark) .text-cyan-300,
+html:not(.dark) .text-cyan-400 {
+  color: rgb(14 116 144);
+}
+
+html:not(.dark) .text-emerald-100,
+html:not(.dark) .text-emerald-200,
+html:not(.dark) .text-emerald-300 {
+  color: rgb(4 120 87);
+}
+
+html:not(.dark) .text-amber-100,
+html:not(.dark) .text-amber-200,
+html:not(.dark) .text-amber-300 {
+  color: rgb(180 83 9);
+}
+
+html:not(.dark) .text-violet-100,
+html:not(.dark) .text-violet-200,
+html:not(.dark) .text-violet-300 {
+  color: rgb(109 40 217);
+}
+
+html:not(.dark) .text-rose-100,
+html:not(.dark) .text-rose-200,
+html:not(.dark) .text-rose-300 {
+  color: rgb(190 18 60);
+}
+
+html:not(.dark) .text-sky-200,
+html:not(.dark) .text-sky-300,
+html:not(.dark) .text-sky-400 {
+  color: rgb(3 105 161);
+}
+
+html:not(.dark) .text-orange-300,
+html:not(.dark) .text-orange-400 {
+  color: rgb(194 65 12);
+}
+
+/* Keep code snippets sleek dark-terminal style even in light mode */
+html:not(.dark) pre {
+  background-color: rgb(15 23 42);
+  color: rgb(226 232 240);
+}
+html:not(.dark) pre code {
+  color: rgb(226 232 240);
+}
