@@ -144,6 +144,21 @@ html:not(.dark) .text-orange-400 {
   color: rgb(194 65 12);
 }
 
+html:not(.dark) .text-indigo-300,
+html:not(.dark) .text-indigo-400 {
+  color: rgb(67 56 202);
+}
+
+html:not(.dark) .text-teal-300,
+html:not(.dark) .text-teal-400 {
+  color: rgb(15 118 110);
+}
+
+html:not(.dark) .text-fuchsia-300,
+html:not(.dark) .text-fuchsia-400 {
+  color: rgb(162 28 175);
+}
+
 /* Keep code snippets sleek dark-terminal style even in light mode */
 html:not(.dark) pre {
   background-color: rgb(15 23 42);

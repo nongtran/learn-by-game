@@ -6,6 +6,9 @@ import { DEV_CRAFT_LEVELS } from './levels/devCraft';
 import { AWS_CLOUD_LEVELS } from './levels/awsCloud';
 import { DEVOPS_LEVELS } from './levels/devops';
 import { DATABASE_LEVELS } from './levels/database';
+import { ENGLISH_LEVELS } from './levels/english';
+import { BUSINESS_ENGLISH_LEVELS } from './levels/businessEnglish';
+import { IT_ENGLISH_LEVELS } from './levels/itEnglish';
 
 export const ALL_LEVELS: Level[] = [
   ...JAVA_LEVELS,
@@ -15,6 +18,9 @@ export const ALL_LEVELS: Level[] = [
   ...AWS_CLOUD_LEVELS,
   ...DEVOPS_LEVELS,
   ...DATABASE_LEVELS,
+  ...ENGLISH_LEVELS,
+  ...BUSINESS_ENGLISH_LEVELS,
+  ...IT_ENGLISH_LEVELS,
 ];
 
 export function getLevelsByTrack(trackId: TrackId): Level[] {

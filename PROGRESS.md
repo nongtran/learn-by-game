@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1 Complete — Ready to Run, Play & Deploy (Vercel / GitHub Pages)
-- **Last Completed Step**: Phase 5 — Verified TypeScript (`npx tsc --noEmit`) & full static export (`npm run build` → 57/57 static pages in `out/`), created `README.md`.
+- **Active Phase**: v1.1 Complete — 10 Tracks (63 Dual-Mode Levels), Dark/Light Mode, Deployed to GitHub Pages
+- **Last Completed Step**: Added **English Fluency**, **Business English**, and **English for IT Guys** tracks (18 new dual-mode levels, Basic → Advanced).
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
@@ -49,6 +49,9 @@
 - [x] Track 5: **AWS Cloud** (`src/data/levels/awsCloud.ts` — 6 levels: Basic → Intermediate → Advanced)
 - [x] Track 6: **DevOps & SRE** (`src/data/levels/devops.ts` — 6 levels: Basic → Intermediate → Advanced)
 - [x] Track 7: **Database Engineering** (`src/data/levels/database.ts` — 9 levels: SQL Joins, Normalization, NoSQL, B-Tree/Composite Indexes, EXPLAIN Query Optimization, ACID Transactions, Locks & Deadlocks, Partitioning & Pruning, Horizontal Sharding & Read Replicas)
+- [x] Track 8: **English Fluency** (`src/data/levels/english.ts` — 6 levels: Core Tenses, IN/ON/AT Pyramid, Phrasal Verbs, Conditionals, Linking Words, Idioms & Hedging)
+- [x] Track 9: **Business English** (`src/data/levels/businessEnglish.ts` — 6 levels: BLUF Emails, Meeting Fluency, Polite Pushback, Data Storytelling, Win-Win Negotiation, Crisis Comms)
+- [x] Track 10: **English for IT Guys** (`src/data/levels/itEnglish.ts` — 6 levels: Daily Standups, PRs & Commits, Constructive Code Reviews, Architecture Trade-offs, SEV-1 War Rooms, Global Tech Interviews)
 
 ## Phase 5: Retention, Verification & Deployment Readiness
 - [x] Build **Daily Boss / Quick Review** mode (`src/app/review/page.tsx`) for active recall of Aha! Concept Cards across all tracks

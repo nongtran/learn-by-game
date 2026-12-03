@@ -78,6 +78,39 @@ export const TRACKS: TrackMeta[] = [
     icon: 'database',
     skills: ['SQL & Joins', 'NoSQL', 'B-Tree Index', 'EXPLAIN', 'Transactions & Locks', 'Partitioning & Sharding'],
   },
+  {
+    id: 'english',
+    title: 'English Fluency',
+    shortTitle: 'English',
+    tagline: 'Core Grammar, Tenses, Phrasal Verbs & Natural Expression',
+    description:
+      'Build rock-solid everyday English from Basic sentence patterns and prepositions to Intermediate phrasal verbs and Advanced natural idioms.',
+    accent: 'indigo',
+    icon: 'languages',
+    skills: ['Tenses', 'Prepositions', 'Phrasal Verbs', 'Conditionals', 'Linking Words', 'Natural Fluency'],
+  },
+  {
+    id: 'business-english',
+    title: 'Business English',
+    shortTitle: 'Business EN',
+    tagline: 'Emails, Meetings, Presentations, Diplomacy & Executive Negotiation',
+    description:
+      'Write crisp executive emails, lead meetings confidently, push back politely, tell stories with data, and negotiate win-win outcomes.',
+    accent: 'teal',
+    icon: 'briefcase',
+    skills: ['Emails', 'Meetings', 'Presentations', 'Polite Pushback', 'Negotiation', 'Stakeholders'],
+  },
+  {
+    id: 'it-english',
+    title: 'English for IT Guys',
+    shortTitle: 'IT English',
+    tagline: 'Standups, PR Reviews, Architecture Discussions, War Rooms & Tech Interviews',
+    description:
+      'Communicate like a senior global engineer: give crisp standups, write constructive code reviews, explain trade-offs, and ace technical interviews.',
+    accent: 'fuchsia',
+    icon: 'message-square-code',
+    skills: ['Daily Standup', 'PR & Commits', 'Code Review', 'Architecture Pitch', 'Incident Comms', 'Tech Interviews'],
+  },
 ];
 
 export function getTrackById(id: string): TrackMeta | undefined {

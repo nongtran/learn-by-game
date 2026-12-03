@@ -5,7 +5,10 @@ export type TrackId =
   | 'dev-craft'
   | 'aws-cloud'
   | 'devops'
-  | 'database';
+  | 'database'
+  | 'english'
+  | 'business-english'
+  | 'it-english';
 
 export type Tier = 'basic' | 'intermediate' | 'advanced';
 
@@ -176,7 +179,17 @@ export interface TrackMeta {
   shortTitle: string;
   tagline: string;
   description: string;
-  accent: 'orange' | 'cyan' | 'violet' | 'emerald' | 'amber' | 'sky' | 'rose';
+  accent:
+    | 'orange'
+    | 'cyan'
+    | 'violet'
+    | 'emerald'
+    | 'amber'
+    | 'sky'
+    | 'rose'
+    | 'indigo'
+    | 'teal'
+    | 'fuchsia';
   icon: string;
   skills: string[];
 }

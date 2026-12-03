@@ -67,6 +67,30 @@ export const TRACK_ACCENTS: Record<
     glow: 'shadow-rose-500/10',
     bar: 'bg-gradient-to-r from-rose-500 to-pink-400',
   },
+  indigo: {
+    bg: 'bg-indigo-500/10',
+    border: 'border-indigo-500/30 hover:border-indigo-400/60',
+    text: 'text-indigo-400',
+    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+    glow: 'shadow-indigo-500/10',
+    bar: 'bg-gradient-to-r from-indigo-500 to-blue-400',
+  },
+  teal: {
+    bg: 'bg-teal-500/10',
+    border: 'border-teal-500/30 hover:border-teal-400/60',
+    text: 'text-teal-400',
+    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+    glow: 'shadow-teal-500/10',
+    bar: 'bg-gradient-to-r from-teal-500 to-emerald-400',
+  },
+  fuchsia: {
+    bg: 'bg-fuchsia-500/10',
+    border: 'border-fuchsia-500/30 hover:border-fuchsia-400/60',
+    text: 'text-fuchsia-400',
+    badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
+    glow: 'shadow-fuchsia-500/10',
+    bar: 'bg-gradient-to-r from-fuchsia-500 to-purple-400',
+  },
 };
 
 export const TIER_STYLES: Record<Tier, { label: string; badge: string; dot: string }> = {
