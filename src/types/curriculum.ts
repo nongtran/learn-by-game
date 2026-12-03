@@ -6,7 +6,8 @@ export type TrackId =
   | 'aws-cloud'
   | 'devops'
   | 'database'
-  | 'english';
+  | 'english'
+  | 'ai-engineering';
 
 export type Tier = 'basic' | 'intermediate' | 'advanced';
 

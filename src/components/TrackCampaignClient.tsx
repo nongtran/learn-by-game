@@ -48,7 +48,7 @@ export function TrackCampaignClient({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-cyan-300"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All 8 Learning Tracks
+          All 9 Learning Tracks
         </Link>
 
         <div className={`glass-card border p-6 sm:p-7 ${accent.border}`}>

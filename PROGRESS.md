@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1.2 Complete — 8 Tracks (63 Dual-Mode Levels), Dark/Light Mode, Deployed to GitHub Pages
-- **Last Completed Step**: Unified **English Fluency**, **Business English**, and **English for IT Guys** into one cohesive 18-level **English: Fluency, Business & IT** track.
+- **Active Phase**: v1.3 Complete — 9 Tracks (72 Dual-Mode Levels), Dark/Light Mode, Deployed to GitHub Pages
+- **Last Completed Step**: Added **AI & Agentic Engineering** track (9 dual-mode levels: Agentic Loops, Token Saving & Prompt Caching, AI Enablement, AI Workflows, AI Automation & HITL, AI-Native SDLC, Multi-Agent Orchestration, Evals & Hallucination Guards, Production Agentic Architecture).
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
@@ -50,6 +50,7 @@
 - [x] Track 6: **DevOps & SRE** (`src/data/levels/devops.ts` — 6 levels: Basic → Intermediate → Advanced)
 - [x] Track 7: **Database Engineering** (`src/data/levels/database.ts` — 9 levels: SQL Joins, Normalization, NoSQL, B-Tree/Composite Indexes, EXPLAIN Query Optimization, ACID Transactions, Locks & Deadlocks, Partitioning & Pruning, Horizontal Sharding & Read Replicas)
 - [x] Track 8: **English: Fluency, Business & IT** (`english.ts` + `businessEnglish.ts` + `itEnglish.ts` — 18 unified levels across Basic → Intermediate → Advanced: Core English, Business Communication, and IT/Engineering English)
+- [x] Track 9: **AI & Agentic Engineering** (`src/data/levels/aiEngineering.ts` — 9 levels: LLMs vs. Agents, Token Saving & Context Engineering, AI Enablement Rules/Skills/MCP, Deterministic AI Workflows, AI Automation & HITL, AI-Native SDLC, Multi-Agent Orchestration, AI Evals & Observability, Production Agentic Architecture)
 
 ## Phase 5: Retention, Verification & Deployment Readiness
 - [x] Build **Daily Boss / Quick Review** mode (`src/app/review/page.tsx`) for active recall of Aha! Concept Cards across all tracks

@@ -89,6 +89,17 @@ export const TRACKS: TrackMeta[] = [
     icon: 'languages',
     skills: ['Core English', 'Business Emails', 'Meetings & Pushback', 'Standups & PRs', 'Code Review', 'Tech Interviews'],
   },
+  {
+    id: 'ai-engineering',
+    title: 'AI & Agentic Engineering',
+    shortTitle: 'AI & Agents',
+    tagline: 'Agentic AI, Workflows, Automation, AI Enablement, AI SDLC & Token Saving',
+    description:
+      'Master AI Agents, deterministic workflows, AI automation, team AI enablement (Rules/Skills/MCP), AI-native SDLC, multi-agent systems, and token-saving strategies.',
+    accent: 'fuchsia',
+    icon: 'bot',
+    skills: ['Agentic AI', 'Token Saving', 'AI Workflows', 'AI Automation', 'AI Enablement', 'AI SDLC'],
+  },
 ];
 
 export function getTrackById(id: string): TrackMeta | undefined {
