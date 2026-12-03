@@ -102,68 +102,78 @@ html:not(.dark) .border-slate-800\/80 {
   border-color: rgb(203 213 225);
 }
 
-html:not(.dark) .text-cyan-100,
-html:not(.dark) .text-cyan-200,
-html:not(.dark) .text-cyan-300,
-html:not(.dark) .text-cyan-400 {
+html:not(.dark) [class*="text-cyan-100"],
+html:not(.dark) [class*="text-cyan-200"],
+html:not(.dark) [class*="text-cyan-300"],
+html:not(.dark) [class*="text-cyan-400"] {
   color: rgb(14 116 144);
 }
 
-html:not(.dark) .text-emerald-100,
-html:not(.dark) .text-emerald-200,
-html:not(.dark) .text-emerald-300 {
+html:not(.dark) [class*="text-emerald-100"],
+html:not(.dark) [class*="text-emerald-200"],
+html:not(.dark) [class*="text-emerald-300"] {
   color: rgb(4 120 87);
 }
 
-html:not(.dark) .text-amber-100,
-html:not(.dark) .text-amber-200,
-html:not(.dark) .text-amber-300 {
-  color: rgb(180 83 9);
+html:not(.dark) [class*="text-amber-100"],
+html:not(.dark) [class*="text-amber-200"],
+html:not(.dark) [class*="text-amber-300"] {
+  color: rgb(146 64 14);
 }
 
-html:not(.dark) .text-violet-100,
-html:not(.dark) .text-violet-200,
-html:not(.dark) .text-violet-300 {
-  color: rgb(109 40 217);
+html:not(.dark) [class*="text-violet-100"],
+html:not(.dark) [class*="text-violet-200"],
+html:not(.dark) [class*="text-violet-300"] {
+  color: rgb(91 33 182);
 }
 
-html:not(.dark) .text-rose-100,
-html:not(.dark) .text-rose-200,
-html:not(.dark) .text-rose-300 {
+html:not(.dark) [class*="text-rose-100"],
+html:not(.dark) [class*="text-rose-200"],
+html:not(.dark) [class*="text-rose-300"] {
   color: rgb(190 18 60);
 }
 
-html:not(.dark) .text-sky-200,
-html:not(.dark) .text-sky-300,
-html:not(.dark) .text-sky-400 {
+html:not(.dark) [class*="text-sky-200"],
+html:not(.dark) [class*="text-sky-300"],
+html:not(.dark) [class*="text-sky-400"] {
   color: rgb(3 105 161);
 }
 
-html:not(.dark) .text-orange-300,
-html:not(.dark) .text-orange-400 {
+html:not(.dark) [class*="text-orange-300"],
+html:not(.dark) [class*="text-orange-400"] {
   color: rgb(194 65 12);
 }
 
-html:not(.dark) .text-indigo-300,
-html:not(.dark) .text-indigo-400 {
+html:not(.dark) [class*="text-indigo-300"],
+html:not(.dark) [class*="text-indigo-400"] {
   color: rgb(67 56 202);
 }
 
-html:not(.dark) .text-teal-300,
-html:not(.dark) .text-teal-400 {
+html:not(.dark) [class*="text-teal-300"],
+html:not(.dark) [class*="text-teal-400"] {
   color: rgb(15 118 110);
 }
 
-html:not(.dark) .text-fuchsia-300,
-html:not(.dark) .text-fuchsia-400 {
+html:not(.dark) [class*="text-fuchsia-300"],
+html:not(.dark) [class*="text-fuchsia-400"] {
   color: rgb(162 28 175);
 }
 
-/* Keep code snippets sleek dark-terminal style even in light mode */
+/* Keep code snippets & SRE terminal logs sleek dark-terminal style even in light mode */
 html:not(.dark) pre {
   background-color: rgb(15 23 42);
   color: rgb(226 232 240);
 }
 html:not(.dark) pre code {
   color: rgb(226 232 240);
+}
+html:not(.dark) .terminal-dark .text-slate-200,
+html:not(.dark) .terminal-dark .text-slate-300 {
+  color: rgb(226 232 240);
+}
+html:not(.dark) .terminal-dark .text-rose-300 {
+  color: rgb(253 164 175);
+}
+html:not(.dark) .terminal-dark .text-amber-300 {
+  color: rgb(252 211 77);
 }

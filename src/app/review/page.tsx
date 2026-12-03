@@ -138,13 +138,13 @@ export default function ReviewPage() {
             </div>
           ) : (
             <div className="mt-6 space-y-4">
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-500/40 dark:bg-emerald-500/10">
+                <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                   <Sparkles className="h-4 w-4" />
                   {current.ahaCard.headline}
                 </div>
-                <p className="text-sm font-medium text-white">{current.ahaCard.mentalModel}</p>
-                <p className="mt-2 text-xs text-emerald-100/80">
+                <p className="text-sm font-medium text-slate-900 dark:text-white">{current.ahaCard.mentalModel}</p>
+                <p className="mt-2 text-xs text-emerald-900 dark:text-emerald-100/80">
                   <strong>When to use:</strong> {current.ahaCard.whenToUse}
                 </p>
               </div>

@@ -107,7 +107,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
                   setOrderedIds([]);
                   setPipeResult(null);
                 }}
-                className="flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>
@@ -128,7 +128,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
                   </span>
                   <div className="flex-1">
                     <div className="text-xs font-bold text-white">{s.label}</div>
-                    <div className="font-mono text-[11px] text-sky-200/80">{s.command}</div>
+                    <div className="font-mono text-[11px] text-sky-800 dark:text-sky-200/80">{s.command}</div>
                   </div>
                 </button>
               ))}
@@ -228,11 +228,11 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
       </div>
 
       {/* Simulated Log Stream */}
-      <div className="overflow-hidden rounded-2xl border border-slate-700 bg-surface-950">
-        <div className="border-b border-slate-800 bg-surface-900 px-4 py-2 font-mono text-xs text-slate-400">
+      <div className="terminal-dark overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
+        <div className="border-b border-slate-800 bg-slate-900 px-4 py-2 font-mono text-xs text-slate-400">
           live-production-logs.stream
         </div>
-        <div className="space-y-1 p-4 font-mono text-xs text-slate-300">
+        <div className="space-y-1 p-4 font-mono text-xs text-slate-200">
           {challenge.logs.map((log, i) => (
             <div
               key={i}

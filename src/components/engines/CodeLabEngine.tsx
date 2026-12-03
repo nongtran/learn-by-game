@@ -111,7 +111,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
                   setAssembledIds([]);
                   setSeqFeedback(null);
                 }}
-                className="flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>

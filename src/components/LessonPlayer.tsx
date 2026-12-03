@@ -15,12 +15,12 @@ import {
 import { Level } from '@/types/curriculum';
 
 const NODE_TONES: Record<string, string> = {
-  blue: 'border-sky-500/40 bg-sky-500/15 text-sky-200',
-  emerald: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200',
-  amber: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
-  rose: 'border-rose-500/40 bg-rose-500/15 text-rose-200',
-  violet: 'border-violet-500/40 bg-violet-500/15 text-violet-200',
-  slate: 'border-slate-600/60 bg-slate-800/80 text-slate-200',
+  blue: 'border-sky-300 bg-sky-50 text-sky-950 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200',
+  emerald: 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200',
+  amber: 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
+  rose: 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200',
+  violet: 'border-violet-300 bg-violet-50 text-violet-950 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200',
+  slate: 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-600/60 dark:bg-slate-800/80 dark:text-slate-200',
 };
 
 interface LessonPlayerProps {
@@ -73,7 +73,7 @@ export function LessonPlayer({
                   ? 'w-8 bg-cyan-400'
                   : i < slideIdx
                     ? 'w-3 bg-emerald-400/70'
-                    : 'w-3 bg-slate-700 hover:bg-slate-600'
+                    : 'w-3 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700 dark:hover:bg-slate-600'
               }`}
               aria-label={`Go to slide ${i + 1}: ${s.title}`}
             />
@@ -137,23 +137,23 @@ export function LessonPlayer({
         {/* Analogy & Pitfall Grid */}
         <div className="mb-6 grid gap-4 md:grid-cols-2">
           {current.analogy && (
-            <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4">
-              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
+            <div className="rounded-xl border border-violet-300 bg-violet-50 p-4 dark:border-violet-500/30 dark:bg-violet-500/10">
+              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-800 dark:text-violet-300">
                 <Lightbulb className="h-4 w-4" />
                 Real-World Analogy
               </div>
-              <p className="text-xs leading-relaxed text-violet-100/90 sm:text-sm">
+              <p className="text-xs leading-relaxed text-slate-800 dark:text-violet-100/90 sm:text-sm">
                 {current.analogy}
               </p>
             </div>
           )}
           {current.pitfall && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
+              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 <AlertTriangle className="h-4 w-4" />
                 Common Pitfall
               </div>
-              <p className="text-xs leading-relaxed text-amber-100/90 sm:text-sm">
+              <p className="text-xs leading-relaxed text-slate-800 dark:text-amber-100/90 sm:text-sm">
                 {current.pitfall}
               </p>
             </div>
@@ -161,12 +161,12 @@ export function LessonPlayer({
         </div>
 
         {/* Key Takeaway */}
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
             <Sparkles className="h-4 w-4" />
             Remember This
           </div>
-          <p className="text-sm font-medium text-emerald-100">{current.takeaway}</p>
+          <p className="text-sm font-medium text-emerald-950 dark:text-emerald-100">{current.takeaway}</p>
         </div>
       </div>
 

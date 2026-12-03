@@ -168,7 +168,7 @@ export function Navbar() {
                 setStatusMsg(null);
                 setShowDataModal(true);
               }}
-              className="rounded-lg border border-slate-700 bg-surface-800/80 p-1.5 text-slate-300 transition hover:border-slate-500 hover:text-white"
+              className="rounded-lg border border-slate-700 bg-surface-800/80 p-1.5 text-slate-300 transition hover:border-slate-500 hover:text-slate-900 dark:hover:text-white"
               title="Backup or Restore Progress (Local JSON)"
             >
               <Download className="h-4 w-4" />
@@ -191,7 +191,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setShowDataModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>

@@ -95,10 +95,10 @@ export function GameShell({
 
       {/* Hints Drawer */}
       {hintsShown > 0 && (
-        <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+        <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
           {level.hints.slice(0, hintsShown).map((hint, i) => (
-            <div key={hint} className="flex items-start gap-2 text-xs text-amber-100 sm:text-sm">
-              <span className="mt-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+            <div key={hint} className="flex items-start gap-2 text-xs text-slate-800 dark:text-amber-100 sm:text-sm">
+              <span className="mt-0.5 rounded bg-amber-200 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
                 H{i + 1}
               </span>
               <span>{hint}</span>
@@ -141,7 +141,7 @@ export function GameShell({
 
       {/* Victory & "Aha!" Concept Recap Card */}
       {completedStars > 0 && (
-        <div className="glass-card border-emerald-500/40 bg-gradient-to-br from-emerald-950/60 via-surface-900 to-cyan-950/40 p-6 shadow-2xl shadow-emerald-500/10">
+        <div className="glass-card border-emerald-400/60 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-6 shadow-2xl shadow-emerald-500/10 dark:border-emerald-500/40 dark:from-emerald-950/60 dark:via-surface-900 dark:to-cyan-950/40">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
