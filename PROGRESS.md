@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1.3 Complete — 9 Tracks (72 Dual-Mode Levels), Dark/Light Mode, Deployed to GitHub Pages
-- **Last Completed Step**: Added **AI & Agentic Engineering** track (9 dual-mode levels: Agentic Loops, Token Saving & Prompt Caching, AI Enablement, AI Workflows, AI Automation & HITL, AI-Native SDLC, Multi-Agent Orchestration, Evals & Hallucination Guards, Production Agentic Architecture).
+- **Active Phase**: v1.4 Complete — 11 Tracks (90 Dual-Mode Levels), Dark/Light Mode, Deployed to GitHub Pages
+- **Last Completed Step**: Added **Frontend: React, Next.js & TypeScript** (9 levels) and **Design Patterns Mastery** (9 levels: Singleton, Factory, Builder, Adapter, Decorator, Facade/Proxy, Strategy, Observer, Command).
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
@@ -51,6 +51,8 @@
 - [x] Track 7: **Database Engineering** (`src/data/levels/database.ts` — 9 levels: SQL Joins, Normalization, NoSQL, B-Tree/Composite Indexes, EXPLAIN Query Optimization, ACID Transactions, Locks & Deadlocks, Partitioning & Pruning, Horizontal Sharding & Read Replicas)
 - [x] Track 8: **English: Fluency, Business & IT** (`english.ts` + `businessEnglish.ts` + `itEnglish.ts` — 18 unified levels across Basic → Intermediate → Advanced: Core English, Business Communication, and IT/Engineering English)
 - [x] Track 9: **AI & Agentic Engineering** (`src/data/levels/aiEngineering.ts` — 9 levels: LLMs vs. Agents, Token Saving & Context Engineering, AI Enablement Rules/Skills/MCP, Deterministic AI Workflows, AI Automation & HITL, AI-Native SDLC, Multi-Agent Orchestration, AI Evals & Observability, Production Agentic Architecture)
+- [x] Track 10: **Frontend: React, Next.js & TypeScript** (`src/data/levels/frontend.ts` — 9 levels: TS Discriminated Unions, React Immutability & Derived State, React Hooks & Cleanup, TS Generics & Utility Types, Next.js Server vs. Client Components, SSG/SSR/ISR, React Perf & Stable Keys, Core Web Vitals, Production Next.js Architecture)
+- [x] Track 11: **Design Patterns Mastery** (`src/data/levels/designPatterns.ts` — 9 levels: Singleton, Factory, Builder, Adapter, Decorator, Facade & Proxy, Strategy, Observer, Command)
 
 ## Phase 5: Retention, Verification & Deployment Readiness
 - [x] Build **Daily Boss / Quick Review** mode (`src/app/review/page.tsx`) for active recall of Aha! Concept Cards across all tracks

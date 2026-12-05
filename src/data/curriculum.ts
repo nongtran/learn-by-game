@@ -10,6 +10,8 @@ import { ENGLISH_LEVELS } from './levels/english';
 import { BUSINESS_ENGLISH_LEVELS } from './levels/businessEnglish';
 import { IT_ENGLISH_LEVELS } from './levels/itEnglish';
 import { AI_ENGINEERING_LEVELS } from './levels/aiEngineering';
+import { FRONTEND_LEVELS } from './levels/frontend';
+import { DESIGN_PATTERNS_LEVELS } from './levels/designPatterns';
 
 const TIER_RANK: Record<Tier, number> = {
   basic: 0,
@@ -39,6 +41,8 @@ export const ALL_LEVELS: Level[] = [
   ...DATABASE_LEVELS,
   ...COMBINED_ENGLISH_LEVELS,
   ...AI_ENGINEERING_LEVELS,
+  ...FRONTEND_LEVELS,
+  ...DESIGN_PATTERNS_LEVELS,
 ];
 
 export function getLevelsByTrack(trackId: TrackId): Level[] {

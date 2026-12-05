@@ -100,6 +100,28 @@ export const TRACKS: TrackMeta[] = [
     icon: 'bot',
     skills: ['Agentic AI', 'Token Saving', 'AI Workflows', 'AI Automation', 'AI Enablement', 'AI SDLC'],
   },
+  {
+    id: 'frontend',
+    title: 'Frontend: React, Next.js & TypeScript',
+    shortTitle: 'Frontend',
+    tagline: 'Type-Safe UI, React Rendering, Next.js App Router & Core Web Vitals',
+    description:
+      'Master TypeScript narrowing & generics, React state/hooks & rendering internals, Next.js Server/Client components & SSG/ISR, and Core Web Vitals.',
+    accent: 'teal',
+    icon: 'layout',
+    skills: ['TypeScript', 'React Hooks', 'Next.js App Router', 'Server Components', 'SSG / ISR', 'Web Vitals'],
+  },
+  {
+    id: 'design-patterns',
+    title: 'Design Patterns Mastery',
+    shortTitle: 'Design Patterns',
+    tagline: 'Creational, Structural & Behavioral Patterns with Visual Mental Models',
+    description:
+      'Learn when and how to apply Singleton, Factory, Builder, Adapter, Decorator, Facade/Proxy, Strategy, Observer, and Command without over-engineering.',
+    accent: 'violet',
+    icon: 'shapes',
+    skills: ['Singleton', 'Factory', 'Builder', 'Adapter', 'Decorator', 'Strategy', 'Observer', 'Command'],
+  },
 ];
 
 export function getTrackById(id: string): TrackMeta | undefined {

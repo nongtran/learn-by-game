@@ -7,7 +7,9 @@ export type TrackId =
   | 'devops'
   | 'database'
   | 'english'
-  | 'ai-engineering';
+  | 'ai-engineering'
+  | 'frontend'
+  | 'design-patterns';
 
 export type Tier = 'basic' | 'intermediate' | 'advanced';
 
