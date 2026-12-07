@@ -11,6 +11,8 @@ import {
   Gamepad2,
   CheckCircle2,
   ArrowRight,
+  MessageSquareText,
+  ChevronDown,
 } from 'lucide-react';
 import { Level } from '@/types/curriculum';
 
@@ -37,10 +39,16 @@ export function LessonPlayer({
   onSwitchToGame,
 }: LessonPlayerProps) {
   const [slideIdx, setSlideIdx] = useState(0);
+  const [openQaIdx, setOpenQaIdx] = useState<Record<number, boolean>>({});
   const slides = level.lesson;
   const current = slides[slideIdx];
   const isFirst = slideIdx === 0;
   const isLast = slideIdx === slides.length - 1;
+  const qaList = level.interviewQA || [];
+
+  const toggleQa = (idx: number) => {
+    setOpenQaIdx((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   const handleFinishAndPlay = () => {
     onCompleteLesson();
@@ -60,6 +68,16 @@ export function LessonPlayer({
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">
               <CheckCircle2 className="h-3 w-3" /> Read
             </span>
+          )}
+          {qaList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSlideIdx(slides.length - 1)}
+              className="inline-flex items-center gap-1 rounded-full border border-indigo-400/40 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-300"
+            >
+              <MessageSquareText className="h-3 w-3" />
+              {qaList.length} Interview Q&amp;A
+            </button>
           )}
         </div>
         <div className="flex items-center gap-1.5">
@@ -168,6 +186,61 @@ export function LessonPlayer({
           </div>
           <p className="text-sm font-medium text-emerald-950 dark:text-emerald-100">{current.takeaway}</p>
         </div>
+
+        {/* Real Interview Q&A Section (shown on final slide) */}
+        {isLast && qaList.length > 0 && (
+          <div className="mt-6 rounded-xl border border-indigo-300 bg-indigo-50/70 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                <MessageSquareText className="h-4 w-4" />
+                Real Interview Q&amp;A — Click to Reveal Model Answer
+              </div>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">
+                Try answering out loud first!
+              </span>
+            </div>
+            <div className="space-y-2.5">
+              {qaList.map((qa, idx) => {
+                const isOpen = Boolean(openQaIdx[idx]);
+                return (
+                  <div
+                    key={qa.question}
+                    className="overflow-hidden rounded-xl border border-indigo-200 bg-white dark:border-slate-700/80 dark:bg-surface-950/70"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleQa(idx)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-semibold text-slate-900 transition hover:bg-indigo-50/60 dark:text-slate-100 dark:hover:bg-surface-800/70 sm:text-sm"
+                    >
+                      <span>
+                        <span className="mr-2 font-mono text-indigo-700 dark:text-indigo-400">
+                          Q{idx + 1}.
+                        </span>
+                        {qa.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-indigo-100 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:text-slate-300 sm:text-sm">
+                        <p>{qa.answer}</p>
+                        {qa.interviewerFollowUp && (
+                          <div className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                            <strong className="font-semibold">Interviewer Follow-Up:</strong>{' '}
+                            {qa.interviewerFollowUp}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Navigation Footer */}

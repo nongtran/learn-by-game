@@ -155,16 +155,23 @@ export type GameChallenge =
   | CodeLabChallenge
   | OpsSimChallenge;
 
+export interface InterviewQA {
+  question: string;
+  answer: string;
+  interviewerFollowUp?: string;
+}
+
 export interface Level {
   id: string;
   trackId: TrackId;
   tier: Tier;
-  order: number; // 1..9 within track
+  order: number; // 1..N within track
   title: string;
   subtitle: string;
   estimatedMinutes: number;
   xpReward: number;
   lesson: LessonSlide[];
+  interviewQA?: InterviewQA[];
   game: GameChallenge;
   hints: string[];
   ahaCard: {
