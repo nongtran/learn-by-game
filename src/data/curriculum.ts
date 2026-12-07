@@ -12,6 +12,15 @@ import { IT_ENGLISH_LEVELS } from './levels/itEnglish';
 import { AI_ENGINEERING_LEVELS } from './levels/aiEngineering';
 import { FRONTEND_LEVELS } from './levels/frontend';
 import { DESIGN_PATTERNS_LEVELS } from './levels/designPatterns';
+import { CORE_TECH_QA } from './interviewQA/coreTechQA';
+import { DATA_AI_FE_DP_QA } from './interviewQA/dataAiFeDpQA';
+import { ENGLISH_QA } from './interviewQA/englishQA';
+
+const ALL_INTERVIEW_QA = {
+  ...CORE_TECH_QA,
+  ...DATA_AI_FE_DP_QA,
+  ...ENGLISH_QA,
+};
 
 const TIER_RANK: Record<Tier, number> = {
   basic: 0,
@@ -31,7 +40,7 @@ const COMBINED_ENGLISH_LEVELS: Level[] = [
     order: idx + 1,
   }));
 
-export const ALL_LEVELS: Level[] = [
+const RAW_LEVELS: Level[] = [
   ...JAVA_LEVELS,
   ...ALGORITHMS_LEVELS,
   ...SYSTEM_DESIGN_LEVELS,
@@ -44,6 +53,11 @@ export const ALL_LEVELS: Level[] = [
   ...FRONTEND_LEVELS,
   ...DESIGN_PATTERNS_LEVELS,
 ];
+
+export const ALL_LEVELS: Level[] = RAW_LEVELS.map((level) => ({
+  ...level,
+  interviewQA: level.interviewQA ?? ALL_INTERVIEW_QA[level.id],
+}));
 
 export function getLevelsByTrack(trackId: TrackId): Level[] {
   return ALL_LEVELS.filter((l) => l.trackId === trackId).sort((a, b) => a.order - b.order);

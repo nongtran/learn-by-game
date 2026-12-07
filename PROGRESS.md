@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1.5 Complete — 11 Tracks (96 Dual-Mode Levels), Real Interview Q&A Panel, Dark/Light Mode, Deployed to GitHub Pages
-- **Last Completed Step**: Enriched **Java Mastery** (6 → 9 levels: HashMap/ConcurrentHashMap internals, JMM/DCL, Generational ZGC, Virtual Thread Pinning, Spring `@Transactional` Proxy Traps) and **System Design** (6 → 9 levels: Latency Numbers, Cache Stampede/Penetration/Avalanche, Consistent Hashing, Kafka Outbox, Saga vs. 2PC, CAP/PACELC, News Feed/Chat, Ticketmaster Flash Sale) with click-to-reveal **Real Interview Q&A** in Lesson Mode.
+- **Active Phase**: v1.6 Complete — 11 Tracks (96 Dual-Mode Levels), 100% Real Interview Q&A Coverage (~190 Q&As), Dark/Light Mode, Deployed to GitHub Pages
+- **Last Completed Step**: Added senior-interview **Real Interview Q&A** coverage to ALL remaining 9 tracks (Algorithms, Dev Craft, AWS Cloud, DevOps, Database, English, AI Engineering, Frontend, Design Patterns) via modular `src/data/interviewQA/` registries — now 96/96 levels have Real Interview Q&A!
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
