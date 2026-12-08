@@ -1,56 +1,137 @@
 import { Level } from '@/types/curriculum';
 
 export const SYSTEM_DESIGN_LEVELS: Level[] = [
-  /* ===================== BASIC (1-3) ===================== */
+  /* ===================== BASIC — FRAMEWORK, BUILDING BLOCKS & STARTER PROBLEMS (1-5) ===================== */
   {
-    id: 'sd-1-load-balancing',
+    id: 'sd-0-interview-framework',
     trackId: 'system-design',
     tier: 'basic',
     order: 1,
-    title: 'Horizontal Scaling, L4/L7 Load Balancers & Latency Numbers',
-    subtitle: 'Master stateless scaling, L4 vs. L7 routing, and back-of-the-envelope numbers',
+    title: 'The 45-Minute Interview Framework & Scale Math',
+    subtitle: 'Structure any open-ended design round in 6 clear steps without freezing or rambling',
     estimatedMinutes: 5,
     xpReward: 100,
     lesson: [
       {
-        title: 'L4 vs. L7 Load Balancing & Stateless Scaling',
-        badge: 'Scale 101',
-        body: 'Vertical scaling hits hardware limits and creates a Single Point of Failure (SPOF). Horizontal scaling places a **Load Balancer** in front of stateless app servers:\n• **L4 (Transport / TCP — AWS NLB)**: Routes by IP/port only, ultra-fast (millions of req/s), no HTTP inspection.\n• **L7 (Application / HTTP — AWS ALB / Nginx)**: Inspects URL path (`/api` vs. `/static`), cookies, headers, and terminates TLS.',
+        title: 'The System Design Handbook 6-Step Framework (45 Mins)',
+        badge: 'Handbook Framework',
+        body: 'Most candidates who struggle in System Design don’t lack knowledge — they lack structure and jump straight into drawing boxes at minute 1! Follow this repeatable 45-minute cadence:\n1) **Clarify Requirements (5m)**: Agree on core functional use cases, what is *out of scope*, and top non-functional goals (latency, availability vs. consistency, read:write ratio).\n2) **Estimate Scale (3–5m)**: Rough DAU → Read/Write QPS, storage/year, bandwidth. Round aggressively!\n3) **Define API & Data Model (5m)**: List main endpoints & primary entities *before* boxes and arrows.\n4) **Draw High-Level Design (10m)**: Client → LB → Services → Cache/Queue → DB; trace 1 read & 1 write end-to-end.\n5) **Deep Dive (10–15m)**: Go deep on the 1–2 hardest bottlenecks your interviewer cares about.\n6) **Wrap Up (3–5m)**: Failure modes, SPOFs, observability metrics, and trade-offs.',
         diagram: {
           nodes: [
-            { id: 'u', label: 'Users', sub: '1,000 req/s', tone: 'blue' },
-            { id: 'lb', label: 'L7 Load Balancer', sub: 'TLS + Path Routing + Health Checks', tone: 'violet' },
-            { id: 's', label: 'Stateless App ×3', sub: 'Sessions in Redis', tone: 'emerald' },
+            { id: 's1', label: '1–2. Scope & Estimate', sub: '10m · Functional + QPS/TB', tone: 'blue' },
+            { id: 's2', label: '3–4. API, Data & HLD', sub: '15m · Endpoints → End-to-End Box Flow', tone: 'violet' },
+            { id: 's3', label: '5–6. Deep Dive & Trade-offs', sub: '20m · Bottlenecks, Sharding & SPOFs', tone: 'emerald' },
           ],
-          flow: 'Algorithms: Round Robin (equal servers) · Least Connections (long-lived requests / WebSockets)',
+          flow: 'Golden habit: Say every trade-off out loud ("I choose eventual consistency here so feed reads stay <50ms")!',
         },
-        analogy: 'Instead of hiring one superhero cashier, open 4 checkout lanes with a host directing shoppers to the shortest line.',
-        pitfall: 'If app servers store user sessions in local RAM, scaling horizontally breaks logins unless you externalize sessions to Redis!',
-        takeaway: 'Stateless servers + Load Balancer = horizontal scalability + zero-downtime fault tolerance.',
+        pitfall:
+          'Drawing Kafka, 6 microservices, and sharded NoSQL at minute 2 before asking whether you have 1,000 users or 100M users is the #1 red flag in interviews!',
+        takeaway: 'Never draw boxes before clarifying scope, estimating read/write QPS, and writing your core API endpoints.',
       },
       {
-        title: 'Latency Numbers Every Interviewee Should Know',
-        badge: 'Back-of-the-Envelope',
-        body: 'Interviewers love grounded numbers (System Design Primer):\n• **RAM read**: ~100 ns\n• **Redis in-memory round-trip (same AZ)**: ~0.5–1 ms\n• **NVMe SSD random read**: ~0.1–1 ms\n• **Indexed SQL query**: ~2–10 ms\n• **Cross-continent packet (US ↔ Europe)**: ~150 ms\n• **Quick QPS math**: 1M Daily Active Users × 10 req/day = 10M req/day ÷ 86,400 ≈ **~115 avg QPS** (plan for 3–5× peak ≈ **500 QPS**).',
-        takeaway: 'Memorize 1 day ≈ 86,400s (~100k sec) so you can estimate QPS in 5 seconds during any interview!',
+        title: '5-Second Back-of-the-Envelope Estimation Cheatsheet',
+        badge: 'Capacity Math',
+        body: 'Round aggressively — interviewers grade orders of magnitude, not exact decimals:\n• **Seconds per day**: $86,400 \\approx \\mathbf{10^5}$ (100,000s). So **10M requests/day $\\approx$ 100 QPS** (plan for **3–5× peak $\\approx$ 400 QPS**).\n• **Seconds per year**: $\\approx 3 \\times 10^7$ (~30M sec).\n• **Powers of 10**: $10^3$ = 1 KB · $10^6$ = 1 MB · $10^9$ = 1 GB · $10^{12}$ = 1 TB · $10^{15}$ = 1 PB.\n• **Rule of Thumb Capacities**: 1 Redis node $\\approx$ **50k–100k QPS** · 1 Postgres primary $\\approx$ **5k–10k simple QPS** · 1 stateless web node $\\approx$ **1k–5k QPS**.',
+        analogy: 'Back-of-the-envelope math is checking whether your luggage fits in a backpack (1 Postgres box) before renting a cargo ship (multi-region sharded NoSQL).',
+        takeaway: 'Divide daily requests by 100,000 to get average QPS instantly, multiply by 3–5× for peak, and let numbers justify caching or sharding.',
+      },
+    ],
+    interviewQA: [
+      {
+        question: '50M Daily Active Users each make 20 timeline reads and 1 post per day. What are your average Read QPS, Write QPS, and 1-year post storage (500 bytes/post)?',
+        answer:
+          'Reads: 50M × 20 = 1B/day ÷ 100,000s ≈ **10,000 Read QPS** (~30k–50k peak). Writes: 50M × 1 = 50M/day ÷ 100,000s ≈ **500 Write QPS**. Storage: 50M posts/day × 500B = 25 GB/day × 365 ≈ **~9 TB/year** (easily fits on 1–2 DB shards + Redis cache for reads; media goes to S3 + CDN!).',
+        interviewerFollowUp:
+          'Why did calculating 500 Write QPS vs. 10,000 Read QPS immediately change your architecture? (Because 20:1 read-heavy means Redis caching + Read Replicas solve 90% of scale without premature write sharding!)',
+      },
+      {
+        question: 'What are the top 3 mistakes candidates make in a 45-minute System Design interview?',
+        answer:
+          '1) Jumping into High-Level boxes without clarifying functional/non-functional scope or scale. 2) Listing buzzwords ("let’s add Kafka and sharding") without stating the bottleneck or trade-off. 3) Going down a 20-minute rabbit hole on auth/login instead of checking in with the interviewer on where to deep-dive.',
+      },
+    ],
+    game: {
+      engine: 'ops-sim',
+      subMode: 'pipeline',
+      prompt:
+        'Order the 6 stages of a 45-minute System Design interview according to the System Design Handbook framework.',
+      context: 'Interviewer prompt: "Design a global notification & activity feed service."',
+      stages: [
+        { id: 'f3', label: 'Define Core APIs & Data Entities', command: 'POST /posts, GET /feed?cursor= · users/posts schema (5m)', durationSec: 5 },
+        { id: 'f1', label: 'Clarify Scope & Non-Functional Goals', command: 'confirm features, read:write ratio, latency vs consistency (5m)', durationSec: 5 },
+        { id: 'f5', label: 'Deep Dive Hardest Bottlenecks', command: 'solve celebrity hybrid fan-out, hot keys & sharding (15m)', durationSec: 15 },
+        { id: 'f2', label: 'Back-of-the-Envelope Scale Estimate', command: 'compute DAU -> Read/Write QPS & TB/year storage (5m)', durationSec: 5 },
+        { id: 'f6', label: 'Wrap Up Trade-offs & Observability', command: 'review SPOFs, failover, p99 alerts & next steps (5m)', durationSec: 5 },
+        { id: 'f4', label: 'Sketch End-to-End High-Level Design', command: 'Client -> LB -> Service -> Redis/Kafka -> DB walkthrough (10m)', durationSec: 10 },
+      ],
+      correctOrder: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'],
+      successOutput: [
+        '00–10m: Scope locked & 10k Read / 500 Write QPS estimated cleanly',
+        '10–25m: APIs, schema & clean end-to-end High-Level Design traced',
+        '25–40m: Deep-dived hybrid fan-out & cache stampede trade-offs',
+        '40–45m: Summarized SPOFs & metrics — Strong Hire signal!',
+      ],
+    },
+    hints: [
+      'Clarify requirements first, estimate scale second, define API/data BEFORE drawing HLD boxes, then deep-dive and wrap up!',
+    ],
+    ahaCard: {
+      headline: 'Clarify → Estimate → API/Data → HLD → Deep Dive → Trade-offs',
+      mentalModel: 'Interviewers don’t grade a memorized diagram; they grade how you scope, justify choices with numbers, and articulate trade-offs.',
+      whenToUse: 'Every 45-minute HLD interview and real-world architecture RFC.',
+    },
+  },
+  {
+    id: 'sd-1-load-balancing',
+    trackId: 'system-design',
+    tier: 'basic',
+    order: 2,
+    title: 'Scalability, DNS & L4 vs. L7 Load Balancers',
+    subtitle: 'Master stateless horizontal scaling, L4/L7 routing algorithms, and latency numbers',
+    estimatedMinutes: 5,
+    xpReward: 100,
+    lesson: [
+      {
+        title: 'DNS → L4 vs. L7 Load Balancing & Stateless Scaling',
+        badge: 'Handbook Week 1',
+        body: 'Vertical scaling (bigger machine) hits hardware ceilings and leaves a Single Point of Failure (SPOF). Horizontal scaling puts redundant **Load Balancers** in front of **stateless** app servers:\n• **L4 (Transport / TCP-UDP — AWS NLB)**: Routes by IP + port via NAT/DSR without decrypting payloads — millions of packets/sec, ultra-low latency.\n• **L7 (Application / HTTP — AWS ALB / Nginx / Envoy)**: Terminates TLS, inspects path (`/api` vs. `/video`), headers, JWTs, and routes smartly.',
+        diagram: {
+          nodes: [
+            { id: 'u', label: 'DNS + Users', sub: '1,000 req/s', tone: 'blue' },
+            { id: 'lb', label: 'Active-Active L7 LB', sub: 'TLS + Health Checks + Least-Conn', tone: 'violet' },
+            { id: 's', label: 'Stateless App ×3', sub: 'Shared sessions in Redis', tone: 'emerald' },
+          ],
+          flow: 'Routing choices: Round Robin (uniform short requests) · Least Connections (SSE/WebSockets/variable CPU)',
+        },
+        analogy: 'Instead of hiring one superhero cashier, open 4 checkout lanes with a host directing shoppers to the shortest active line.',
+        pitfall: 'Storing login sessions in a server’s local memory forces "Sticky Sessions", creating uneven hot servers and logging users out whenever a node restarts! Externalize state to Redis or stateless JWTs.',
+        takeaway: 'Stateless compute + redundant Load Balancers = elastic horizontal throughput + automatic failover.',
+      },
+      {
+        title: 'Latency Numbers Every Architect Should Know',
+        badge: 'Handbook Numbers',
+        body: 'Ground your design choices in real hardware latencies:\n• **L1/RAM access**: ~1–100 ns\n• **Redis in-memory RPC (same AZ)**: ~0.5–1 ms\n• **NVMe SSD random read**: ~0.1–1 ms\n• **Cross-AZ network hop**: ~1–2 ms\n• **Indexed SQL query**: ~2–10 ms\n• **Cross-continent RTT (US ↔ EU / Asia)**: ~150–200 ms (speed-of-light floor → requires Edge CDN / regional replicas!).',
+        takeaway: 'RAM (~1ms via Redis) is 10–50× faster than disk queries, and ocean cables (~150ms) dominate global latency.',
       },
     ],
     interviewQA: [
       {
         question: 'When would you choose an L4 Load Balancer over an L7 Load Balancer?',
         answer:
-          'Choose L4 (TCP/UDP) when you need extreme throughput, ultra-low latency, or non-HTTP protocols (WebSockets at massive scale, gRPC passthrough, gaming, custom TCP). Choose L7 when you need path/header routing, TLS termination, WAF, or HTTP caching.',
+          'Choose L4 (TCP/UDP) when you need extreme packet throughput, minimal added latency, raw TCP/UDP protocols (DNS, gaming, VoIP), or millions of pass-through TLS/WebSocket connections. Choose L7 when you need path/host routing, TLS termination, WAF, rate limiting, or gRPC/HTTP header inspection.',
+        interviewerFollowUp:
+          'Can you combine both? (Yes! Cloud edges like Cloudflare/AWS often put Anycast L4 load balancers in front of a horizontally scaled fleet of L7 Envoy/Nginx proxies!)',
       },
       {
-        question: 'If the Load Balancer itself fails, doesn’t it become a Single Point of Failure?',
+        question: 'If the Load Balancer sits in front of everything, isn’t it a Single Point of Failure?',
         answer:
-          'Yes — in production, Load Balancers are deployed as redundant Active-Passive or Active-Active pairs across Availability Zones using floating IPs / BGP Anycast / DNS health checks.',
+          'A single LB box would be! In production, Load Balancers run as Active-Active or Active-Passive clusters across multiple Availability Zones backed by BGP Anycast, Virtual IPs (keepalived/VRRP), and DNS health checks.',
       },
     ],
     game: {
       engine: 'canvas-sim',
       scenario:
-        'Your startup’s single server (100 req/s, 95% uptime) is crashing during a launch! Scale it to ≥ 500 req/s and ≥ 99.5% availability within a $300/mo budget.',
+        'Your startup’s single server (100 req/s, 95% uptime) is crashing during launch! Scale horizontally to ≥ 500 req/s and ≥ 99.5% availability within a $300/mo budget.',
       baseMetrics: { latencyMs: 120, throughputRps: 100, availabilityPct: 95, cost: 50 },
       targets: { maxLatencyMs: 120, minThroughputRps: 500, minAvailabilityPct: 99.5, maxCost: 300 },
       maxNodes: 4,
@@ -60,14 +141,14 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       availableNodes: [
         {
           id: 'lb',
-          label: 'Load Balancer (L7)',
+          label: 'Load Balancer (L7 Multi-AZ)',
           category: 'Networking',
           icon: 'globe',
           cost: 40,
           latencyDelta: 5,
           throughputBonus: 100,
           availabilityBonus: 2.5,
-          description: 'Distributes HTTP traffic & removes unhealthy instances.',
+          description: 'Distributes HTTP traffic & ejects unhealthy instances via health checks.',
         },
         {
           id: 'app-cluster',
@@ -78,7 +159,7 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -30,
           throughputBonus: 450,
           availabilityBonus: 2.4,
-          description: '3 redundant app instances behind the load balancer.',
+          description: '3 redundant stateless instances across Availability Zones.',
         },
         {
           id: 'mega-monolith',
@@ -89,7 +170,7 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -20,
           throughputBonus: 500,
           availabilityBonus: 0,
-          description: 'Fast, but still a Single Point of Failure if hardware dies.',
+          description: 'Fast, but still a Single Point of Failure when hardware reboots.',
         },
         {
           id: 'redis-sess',
@@ -100,84 +181,86 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -10,
           throughputBonus: 100,
           availabilityBonus: 0.2,
-          description: 'Keeps app nodes stateless by storing sessions centrally.',
+          description: 'Externalizes user sessions so any app node can serve any request.',
         },
       ],
     },
     hints: [
-      'Avoid the Giant Single Server — it cannot improve availability above 95%!',
-      'Combine Load Balancer (L7) + Stateless App Nodes (×3).',
+      'Avoid the Giant Single Server — vertical scaling alone cannot raise availability above 95%!',
+      'Combine Load Balancer (L7 Multi-AZ) + Stateless App Nodes (×3).',
     ],
     ahaCard: {
-      headline: 'Scale Out (Horizontal) · Know Your Latency Numbers',
-      mentalModel: 'Load Balancer + Stateless Replicas gives throughput + fault tolerance; 1 day ≈ 100,000s for instant QPS math.',
-      whenToUse: 'Every production web service and the first 5 minutes of any System Design interview.',
+      headline: 'Externalize State · Scale Horizontally Behind Redundant LBs',
+      mentalModel: 'Stateless servers are replaceable cattle, not pets; L4 routes packets fast, L7 routes HTTP smart.',
+      whenToUse: 'Every web tier in high-level design interviews and production clouds.',
     },
   },
   {
     id: 'sd-2-caching',
     trackId: 'system-design',
     tier: 'basic',
-    order: 2,
-    title: 'Caching Patterns & The 3 Cache Killers',
-    subtitle: 'Cache-Aside vs. Write-Through, plus Stampede, Penetration & Avalanche defenses',
+    order: 3,
+    title: 'Caching Strategies, Eviction & The 3 Cache Killers',
+    subtitle: 'Master Cache-Aside vs. Write-Through, LRU/LFU eviction, and Stampede/Penetration defenses',
     estimatedMinutes: 6,
     xpReward: 100,
     lesson: [
       {
-        title: 'Cache-Aside vs. Write-Through vs. Write-Behind',
-        badge: 'Caching Mastery',
-        body: '• **Cache-Aside (Lazy)**: App checks Redis (<1ms); on miss, reads DB, populates Redis with TTL. Most common for read-heavy apps.\n• **Write-Through**: App writes to Cache + DB synchronously — always fresh, slightly higher write latency.\n• **Write-Behind (Write-Back)**: App writes to Cache immediately and flushes async to DB — ultra-fast writes, risks data loss if cache crashes before flush.',
+        title: 'Cache Patterns & Eviction Policies (LRU vs. LFU)',
+        badge: 'Handbook Core Concept',
+        body: '• **Cache-Aside (Lazy Loading)**: App checks Redis (<1ms); on miss, reads DB, writes to Redis with TTL. Resilient if cache goes down; pairs cleanly with **delete-on-write invalidation**.\n• **Write-Through**: Synchronously writes Cache + DB — strong freshness, slower writes, may cache cold data.\n• **Write-Back (Write-Behind)**: Writes only to RAM cache and flushes async in batches to DB — awesome for high-write counters (likes/views), risks losing last few seconds on crash.\n• **Eviction**: **LRU** (evicts oldest unused — general default) vs. **LFU** (evicts lowest frequency — great for stable long-tail popularity like top songs/URLs).',
         diagram: {
           nodes: [
-            { id: 'app', label: 'App Server', sub: '1. Check Redis', tone: 'blue' },
-            { id: 'r', label: 'Redis Cache', sub: 'Hit: 1ms!', tone: 'emerald' },
-            { id: 'db', label: 'Database', sub: 'Miss only → Fill Cache + Jittered TTL', tone: 'amber' },
+            { id: 'app', label: 'App Server', sub: '1. GET from Redis', tone: 'blue' },
+            { id: 'r', label: 'Redis Cluster (LRU)', sub: 'Hit: ~1ms!', tone: 'emerald' },
+            { id: 'db', label: 'Primary DB', sub: 'Miss only → Fill + Jittered TTL', tone: 'amber' },
           ],
-          flow: '90% Cache Hit Rate reduces Database load by 10×!',
+          flow: '95% Cache Hit Ratio cuts Database read QPS by 20×!',
         },
-        takeaway: 'Default to Cache-Aside + CDN for read-heavy apps, and always pair with an invalidation/TTL strategy.',
+        takeaway: 'Default to Cache-Aside + LRU + TTL for read-heavy APIs; use Write-Back batching for non-critical high-frequency counters.',
       },
       {
-        title: 'The 3 Production Cache Killers (Interview Favorite!)',
-        badge: 'ByteByteGo Classic',
-        body: '1) **Cache Stampede (Thundering Herd)**: One hot key expires and 5,000 concurrent requests slam the DB simultaneously! *Fix*: Singleflight / distributed mutex lock so only 1 request rebuilds the cache, or probabilistic early refresh.\n2) **Cache Penetration**: Attackers query random non-existent IDs (`id=-999`), missing cache AND DB every time! *Fix*: **Bloom Filter** before cache, or cache short-TTL `null` sentinels.\n3) **Cache Avalanche**: 100,000 keys expire at the exact same second! *Fix*: Add **random jitter** to TTL (`300s + random(0..60s)`).',
-        pitfall: 'Setting the exact same static TTL (e.g., midnight) on bulk-loaded cache keys guarantees a midnight Cache Avalanche!',
-        takeaway: 'Stampede → Mutex/Singleflight · Penetration → Bloom Filter/Null Cache · Avalanche → Jittered TTL.',
+        title: 'The 3 Production Cache Failure Modes',
+        badge: 'Deep-Dive Must-Know',
+        body: '1) **Cache Stampede (Hot-Key Expiry)**: A viral key expires and 10,000 requests miss simultaneously, crushing the DB! *Fixes*: **Singleflight / Distributed Mutex** (1 worker recomputes while others wait), or **Logical Expiry / Stale-While-Revalidate**.\n2) **Cache Penetration**: Malicious traffic queries non-existent IDs (`user_id = -88412`), bypassing cache & hitting DB every time! *Fixes*: **Bloom Filter** at the edge or short-TTL `NULL` sentinel caching.\n3) **Cache Avalanche**: Bulk keys loaded together all expire at 00:00:00 (or a Redis shard dies)! *Fixes*: **TTL + Random Jitter** (`300s + rand(0..60s)`) + Redis Cluster replicas.',
+        pitfall: 'Updating DB and then `SET`ting cache on concurrent writes can race out of order and leave stale values forever — **update DB first, then `DEL` the cache key**!',
+        takeaway: 'Stampede → Singleflight/Stale-While-Revalidate · Penetration → Bloom Filter · Avalanche → Jittered TTL.',
       },
     ],
     interviewQA: [
       {
-        question: 'How do you prevent a Cache Stampede when a celebrity profile key expires?',
+        question: 'A viral celebrity post gets 200,000 reads/sec — even a SINGLE Redis shard maxes out at ~100k QPS! How do you scale a hot key beyond one Redis node?',
         answer:
-          'Use request coalescing (Singleflight / Redis distributed lock `SET key lock NX EX 5`) so only ONE request queries the DB to repopulate the cache while others wait briefly or serve stale-while-revalidate.',
+          'Two proven techniques: 1) **Local In-Process L1 Cache** (e.g., Caffeine/Guava inside each app server with a tiny 2–5 second TTL) absorbs 99% of reads before hitting Redis! 2) **Key Replication (Salting)**: store copies under `post:99#1` .. `post:99#10` across 10 Redis shards and have readers pick a random suffix `1..10`.',
+        interviewerFollowUp:
+          'What is the trade-off of a 3-second L1 in-memory cache on app nodes? (Up to 3 seconds of eventual consistency across app servers — totally fine for likes/feeds, unacceptable for wallet balances!)',
       },
       {
-        question: 'When updating data in Cache-Aside, should you update the cache or delete (invalidate) the cache key?',
+        question: 'Why delete a Cache-Aside key after a DB write instead of overwriting the cache value?',
         answer:
-          'Usually **delete/invalidate** the cache key AFTER updating the DB! Updating both concurrently can race out-of-order and leave stale data permanently in Redis; deleting forces the next reader to load the fresh value cleanly.',
+          'If Tx A and Tx B write concurrently, Tx A might write DB first but get paused by GC and write Cache *after* Tx B — leaving stale data in Redis until TTL expires. Deleting the key is idempotent and lets the next read populate fresh data lazily.',
       },
     ],
     game: {
       engine: 'canvas-sim',
       scenario:
-        'Your product catalog gets 95% reads. DB CPU is pegged at 99% and latency is 220ms! Bring latency ≤ 40ms and throughput ≥ 1200 req/s within $250/mo.',
+        'Your product catalog has a 95:5 read:write ratio. DB CPU is pegged at 99% and p99 latency is 220ms! Bring latency ≤ 40ms and throughput ≥ 1200 req/s within $250/mo.',
       baseMetrics: { latencyMs: 220, throughputRps: 200, availabilityPct: 99, cost: 80 },
       targets: { maxLatencyMs: 40, minThroughputRps: 1200, minAvailabilityPct: 99, maxCost: 250 },
       maxNodes: 3,
       requiredNodeIds: ['redis', 'cdn'],
-      flowLabels: ['Users', 'CDN Edge', 'Redis Cache', 'DB'],
+      flowLabels: ['Users', 'CDN Edge', 'Redis Cache-Aside', 'DB'],
       availableNodes: [
         {
           id: 'redis',
-          label: 'Redis Cache-Aside Cluster',
+          label: 'Redis Cache-Aside (LRU + Jittered TTL)',
           category: 'Cache',
           icon: 'cache',
           cost: 70,
           latencyDelta: -130,
           throughputBonus: 700,
           availabilityBonus: 0.5,
-          description: 'Sub-millisecond in-memory cache with jittered TTL & singleflight.',
+          description: 'Sub-millisecond RAM cache with singleflight stampede protection.',
         },
         {
           id: 'cdn',
@@ -188,147 +271,255 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -60,
           throughputBonus: 500,
           availabilityBonus: 0.4,
-          description: 'Caches images & static catalog responses near users.',
+          description: 'Serves static assets & public catalog JSON from 200+ edge POPs.',
         },
         {
           id: 'db-xl',
-          label: 'Oversized 64-Core DB',
+          label: 'Oversized 64-Core Primary DB',
           category: 'Database',
           icon: 'db',
           cost: 220,
           latencyDelta: -40,
           throughputBonus: 300,
           availabilityBonus: 0,
-          description: 'Expensive vertical upgrade that blows the budget.',
+          description: 'Blows the $250 budget without offloading repetitive read queries.',
         },
       ],
     },
-    hints: ['Combining Redis Cache + Global Edge CDN slashes latency by 190ms and adds 1200 req/s for only $130!'],
+    hints: ['Pair Global Edge CDN + Redis Cache-Aside ($130 total) to drop latency to 30ms and hit 1,400 req/s!'],
     ahaCard: {
-      headline: 'RAM Beats Disk · Guard Against Stampede, Penetration & Avalanche',
-      mentalModel: 'CDN absorbs edge reads; Redis absorbs hot API reads; Jittered TTL + Mutex + Bloom Filter keep the DB safe.',
-      whenToUse: 'Catalogs, user profiles, feeds, and any read-heavy system design.',
+      headline: 'L1 In-Memory + L2 Redis + Edge CDN · Defend Hot Keys & Stampedes',
+      mentalModel: 'Cache-Aside + Delete-on-Write handles 90% of workloads; L1 local cache or salted keys conquer 200k-QPS celebrity hot keys.',
+      whenToUse: 'URL shorteners, product catalogs, user profiles, and social feeds.',
+    },
+  },
+  {
+    id: 'sd-10-url-shortener-snowflake',
+    trackId: 'system-design',
+    tier: 'basic',
+    order: 4,
+    title: 'Starter Case Study: URL Shortener (Bitly) & Snowflake IDs',
+    subtitle: 'Solve the #1 System Design Handbook starter problem: Base62, 64-bit IDs & 301 vs. 302',
+    estimatedMinutes: 6,
+    xpReward: 120,
+    lesson: [
+      {
+        title: 'Design Bitly: Scale Math, API & 301 vs. 302 Trade-Off',
+        badge: 'Handbook Starter #1',
+        body: 'Let’s apply the Handbook framework to **Bitly / TinyURL** (100M new links/month, 100:1 read:write):\n• **Scale**: Writes = $100\\text{M} / (30 \\times 10^5) \\approx \\mathbf{40\\text{ write/s}}$. Reads = $\\mathbf{4,000\\text{ read/s}}$ (~15k peak). 5-year storage = $100\\text{M} \\times 60 \\times 500\\text{B} \\approx \\mathbf{3\\text{ TB}}$.\n• **API**: `POST /api/v1/links { long_url, custom_alias?, expires_at? }` $\\rightarrow$ `{ short_url }` and `GET /{code}` $\\rightarrow$ HTTP Redirect.\n• **301 vs. 302 Redirect**: **301 (Permanent)** caches in the user’s browser (lowest server load, **blind to repeat click analytics!**). **302 (Temporary)** hits your service every click so you can stream click analytics to Kafka!',
+        diagram: {
+          nodes: [
+            { id: 'id', label: 'Snowflake ID → Base62', sub: '7 chars = 3.5 Trillion URLs', tone: 'violet' },
+            { id: 'rd', label: 'Redis LRU Cache', sub: 'Absorbs 95% of 4k/s reads', tone: 'emerald' },
+            { id: 'kv', label: 'KV / SQL Store + Kafka', sub: '3TB mapping + async click logs', tone: 'blue' },
+          ],
+          flow: 'GET /{code} → Redis Hit (1ms) → 302 Redirect + non-blocking async analytics event!',
+        },
+        pitfall: 'Truncating `MD5(long_url)` to 7 chars causes hash collisions (and gives identical codes to two users shortening the same URL) — requiring extra DB retry loops!',
+        takeaway: 'Generate a unique 64-bit ID first and Base62-encode it (`0-9, a-z, A-Z`) for zero collisions; pick 301 for pure speed or 302 for analytics.',
+      },
+      {
+        title: 'Distributed Unique ID Generator (Twitter Snowflake)',
+        badge: 'Handbook Starter #2',
+        body: 'Auto-increment `BIGSERIAL` on 1 DB doesn’t scale across distributed writers, and 128-bit UUIDv4 strings fragment B-Tree indexes! **Twitter Snowflake** packs a time-sortable ID into **64 bits** (fits in a single SQL `BIGINT`):\n• **1 bit**: Sign (`0`)\n• **41 bits**: Milliseconds since custom epoch (**~69 years**)\n• **10 bits**: Datacenter + Worker ID (**1,024 nodes**, zero coordination!)\n• **12 bits**: Per-ms local counter (**4,096 IDs/ms/node** = 4M IDs/sec per server!).',
+        code: {
+          language: 'text',
+          caption: '64-Bit Snowflake Layout → Base62 Short Code',
+          snippet: `[ 0 | 41-bit Timestamp (ms) | 10-bit Machine ID | 12-bit Sequence ]
+  1            41                   10                  12        = 64 bits
+Base62(184920194821) -> "3dK9pQ7" (7 chars: 62^7 = 3,521,614,606,208 combos!)`,
+        },
+        takeaway: 'Snowflake generates millions of unique, k-sortable 64-bit IDs/sec with zero cross-server locking!',
+      },
+    ],
+    interviewQA: [
+      {
+        question: 'If sequentially increasing IDs are Base62-encoded, can’t competitors guess the next short URL and scrape all links?',
+        answer:
+          'Great catch! If unpredictability matters, either: 1) apply a fast bijective **Feistel cipher / bit-permutation** to the 64-bit ID before Base62 encoding (stays 100% unique & reversible, looks random!), or 2) draw pre-generated random 7-char keys from a **Key Generation Service (KGS)** batch in memory.',
+        interviewerFollowUp:
+          'What happens in Snowflake if NTP shifts a server’s system clock backward by 5ms? (Pause/wait 5ms or refuse generation until clock catches up so a node never emits duplicate `(timestamp, sequence)` pairs!)',
+      },
+      {
+        question: 'How do you support custom aliases (e.g., `bit.ly/my-launch`) alongside generated codes?',
+        answer:
+          'Validate length/charset, reserve system routes (`/api`, `/login`), and insert into the same `short_code` PRIMARY/UNIQUE key table (`INSERT ... ON CONFLICT DO NOTHING`). Custom aliases don’t collide with 7-char generated codes if you restrict length or check uniqueness atomically on write.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Nail the 3 classic interviewer checkpoints in Design a URL Shortener & Unique ID Generator.',
+      complexityBadge: '3.5T Base62 · 4k Read QPS',
+      steps: [
+        {
+          visualTitle: 'Checkpoint 1: Minimum Short-Code Length (`0-9, a-z, A-Z` = 62 chars) for 6 Billion URLs',
+          items: [
+            { label: '5 chars (62⁵)', value: '916M (Too small!)', state: 'eliminated' },
+            { label: '7 chars (62⁷)', value: '3.52 Trillion', state: 'found' },
+          ],
+          question: 'Why is a 7-character Base62 code + 64-bit Snowflake ID preferred over truncated `MD5(url)`?',
+          options: [
+            { id: 'b62', label: '3.52T unique codes with ZERO hash collisions on write (1 DB insert)', detail: 'Truncated MD5 collides and requires DB check-and-retry loops' },
+            { id: 'uuid', label: 'Use full 36-char UUIDv4 strings in the short URL', detail: '36 characters defeats the entire point of a URL shortener!' },
+          ],
+          correctOptionId: 'b62',
+          explanation: 'Spot on! Encoding a unique 64-bit ID in Base62 guarantees zero collisions without querying the DB first.',
+        },
+        {
+          visualTitle: 'Checkpoint 2: Product PM requires real-time click count & country analytics per short link',
+          items: [
+            { label: 'HTTP 301', value: 'Browser caches forever', state: 'highlight' },
+            { label: 'HTTP 302 + Kafka', value: 'Tracks every click!', state: 'active' },
+          ],
+          question: 'Which redirect status & analytics path keeps p99 redirect latency < 20ms while capturing every click?',
+          options: [
+            { id: '302-async', label: 'Return HTTP 302 from Redis cache & emit click event asynchronously to Kafka', detail: 'Captures every click without blocking the user on a DB write!' },
+            { id: '301-sync', label: 'Return HTTP 301 and run `UPDATE links SET clicks = clicks + 1` synchronously', detail: '301 skips future requests due to browser cache, and sync SQL row locks kill p99 latency!' },
+          ],
+          correctOptionId: '302-async',
+          explanation: 'Exact! HTTP 302 ensures repeat clicks hit your edge, and fire-and-forget Kafka events aggregate clicks cleanly.',
+        },
+      ],
+    },
+    hints: [
+      '$62^7 \\approx 3.52$ trillion combinations; encoding a unique Snowflake ID avoids hash collisions.',
+      '301 is cached by browsers (hiding repeat clicks); 302 + async Kafka captures analytics fast.',
+    ],
+    ahaCard: {
+      headline: 'Snowflake (64-bit) + Base62 = Collision-Free Short Codes · 301 Speed vs. 302 Analytics',
+      mentalModel: '100:1 read:write means Redis LRU handles 95% of redirects while Kafka batches click counts off the critical path.',
+      whenToUse: 'URL shorteners (Bitly), distributed primary keys (Discord/Instagram/Twitter), and Pastebin.',
     },
   },
   {
     id: 'sd-7-consistent-hashing',
     trackId: 'system-design',
     tier: 'basic',
-    order: 3,
-    title: 'Consistent Hashing & Virtual Nodes',
-    subtitle: 'Scale distributed caches and DB shards without remapping 90% of your keys',
+    order: 5,
+    title: 'Consistent Hashing, Virtual Nodes & Key-Value Stores',
+    subtitle: 'Scale distributed caches and Dynamo-style KV stores without remapping 80% of keys',
     estimatedMinutes: 5,
     xpReward: 150,
     lesson: [
       {
-        title: 'Why `hash(key) % N` Fails When Scaling',
-        badge: 'Distributed Systems Core',
-        body: 'If you route keys with `hash(key) % 4` and 1 server dies (`N` becomes 3), nearly **75–90% of all keys remap** to different servers — triggering a catastrophic cache miss storm! **Consistent Hashing** places both servers and keys on a circular **Hash Ring (0 to $2^{32}-1$)**; each key walks clockwise to the first server it meets. Adding or removing a server only moves **$K/N$ keys** (just its immediate neighbor slice)!',
+        title: 'Why `hash(key) % N` Fails When Nodes Join or Crash',
+        badge: 'Handbook Week 2',
+        body: 'If you partition keys with `hash(key) % 4` and 1 node crashes (`N` becomes 3), **~75–90% of all keys remap** to different servers — triggering a catastrophic cache-miss storm! **Consistent Hashing** places servers and keys on a circular **Hash Ring ($0$ to $2^{32}-1$)**; each key walks clockwise to the first node it meets. Adding or removing a node moves only **$K/N$ keys**!',
         diagram: {
           nodes: [
-            { id: 'r', label: 'Hash Ring (0..2³²-1)', sub: 'Keys walk clockwise → server', tone: 'violet' },
-            { id: 'vn', label: 'Virtual Nodes (100–200/server)', sub: 'Prevents uneven hot partitions!', tone: 'emerald' },
-            { id: 'mv', label: 'Only K/N Keys Move', sub: 'Zero cache-miss storm on rescale!', tone: 'blue' },
+            { id: 'r', label: 'Hash Ring (0..2³²-1)', sub: 'Clockwise lookup in O(log V)', tone: 'violet' },
+            { id: 'vn', label: 'Virtual Nodes (150/server)', sub: 'Eliminates uneven hot slices', tone: 'emerald' },
+            { id: 'rep', label: 'Replicate to Next N Nodes', sub: 'Dynamo-style high availability', tone: 'blue' },
           ],
-          flow: 'Used by DynamoDB, Cassandra, Discord, Akamai CDN, and Redis Cluster!',
+          flow: 'Used inside DynamoDB, Cassandra, Riak, Discord, and Distributed Memcached/Redis!',
         },
         pitfall:
-          'With only 3 physical servers on a hash ring, random hash positions can give Server A 60% of the ring and Server B 10%! **Virtual Nodes** place 100–200 virtual replicas of each server around the ring so load balances evenly (~33% each) and bigger machines can get more vnodes.',
-        takeaway: 'Consistent Hashing minimizes key movement to $K/N$; Virtual Nodes guarantee even load distribution.',
+          'With only 3 physical positions on a ring, random placement can leave Node A owning 60% of keys! **Virtual Nodes (vnodes)** place 100–200 tokens per server around the ring for uniform balance AND spread a crashed node’s traffic across *every* survivor instead of crushing one neighbor.',
+        takeaway: 'Consistent Hashing caps key movement at $K/N$; Virtual Nodes guarantee uniform load and safe failover.',
+      },
+      {
+        title: 'Inside a Distributed Key-Value Store (Dynamo / Cassandra)',
+        badge: 'Handbook Starter #3',
+        body: 'To turn a Consistent Hash Ring into a fault-tolerant **Key-Value Store**:\n• **Replication ($N=3$)**: Walk clockwise from the key and store replicas on the first 3 distinct physical nodes.\n• **Tunable Quorum**: Write succeeds when **$W$** replicas ack; Read queries **$R$** replicas. If **$W + R > N$** (e.g., $N=3, W=2, R=2$), reads overlap with the latest write (**Strong Quorum Consistency**!).\n• **Storage Engine**: Append-only **Commit Log + MemTable $\\rightarrow$ immutable SSTables + Bloom Filters** (LSM-Tree) for blazing-fast writes!',
+        takeaway: 'Consistent Hash Ring + Quorum ($W+R>N$) + LSM-Trees = the blueprint for Design a Key-Value Store.',
       },
     ],
     interviewQA: [
       {
-        question: 'What happens if one physical node with 150 virtual nodes crashes?',
+        question: 'In a Dynamo-style Key-Value Store with $N=3$, how do you tune $W$ and $R$ for ultra-fast writes vs. strong consistency?',
         answer:
-          'Its 150 small key ranges are spread evenly across ALL remaining healthy servers on the ring instead of dumping 100% of its traffic onto a single unfortunate neighbor (preventing cascading overload!).',
+          'For **strong consistency**: pick $W=2, R=2$ ($2+2 > 3$, quorum overlap guaranteed). For **ultra-fast writes** (e.g., IoT/analytics): pick $W=1, R=1$ (eventual consistency, reconciled in background via Read Repair & Merkle-Tree Anti-Entropy).',
+        interviewerFollowUp:
+          'What if 1 of the 3 replica nodes is temporarily down during an availability-first write? (**Sloppy Quorum + Hinted Handoff**: a healthy 4th node temporarily holds the write with a "hint" and forwards it once the downed replica recovers!)',
       },
     ],
     game: {
       engine: 'algo-stepper',
-      goal: 'Solve two Consistent Hashing design decisions for a distributed Redis cluster.',
+      goal: 'Solve two Consistent Hashing & Distributed Key-Value Store design decisions.',
       complexityBadge: 'O(K/N) Key Remap',
       steps: [
         {
-          visualTitle: 'Cluster scales from 4 Redis nodes → 5 Redis nodes (10M cached keys)',
+          visualTitle: 'Cluster scales from 4 nodes → 5 nodes (10M keys)',
           items: [
-            { label: 'hash % N', value: '~80% Misses!', state: 'highlight' },
+            { label: 'hash % N', value: '~80% Remapped!', state: 'highlight' },
             { label: 'Hash Ring', value: '~20% (K/N)', state: 'found' },
           ],
           question: 'Why does Consistent Hashing dramatically beat `hash(key) % N` when adding Node 5?',
           options: [
-            { id: 'kn', label: 'Only ~1/5 (K/N) of keys move to Node 5; 80% of cache stays warm!', detail: 'Prevents DB overload during autoscaling' },
-            { id: 'zero', label: '0 keys move when adding a new node', detail: 'Some keys MUST move so the new node actually carries load' },
+            { id: 'kn', label: 'Only ~1/5 (K/N) of keys move to Node 5; 80% of keys stay untouched!', detail: 'Prevents cache-miss storms and rebalancing meltdowns' },
+            { id: 'zero', label: '0 keys move when adding a new node', detail: 'Some keys must move so Node 5 takes its fair share' },
           ],
           correctOptionId: 'kn',
-          explanation: 'Spot on! Consistent Hashing moves only the minimal $K/N$ keys needed to give Node 5 its fair share.',
+          explanation: 'Spot on! Consistent Hashing moves only the minimal $K/N$ slice needed to balance the new server.',
         },
         {
-          visualTitle: 'Ring with 3 physical nodes has skewed gaps: Node A owns 58% of keys!',
+          visualTitle: 'Ring with 3 physical nodes has skewed gaps: Node A owns 58% of traffic!',
           items: [
             { label: 'Node A', value: '58% (Hot!)', state: 'highlight' },
             { label: 'Node B', value: '27%', state: 'default' },
             { label: 'Node C', value: '15%', state: 'default' },
           ],
-          question: 'How do you make key distribution uniform (~33% each) on the hash ring?',
+          question: 'How do you equalize load (~33% each) and prevent cascading overload if Node A dies?',
           options: [
-            { id: 'vnodes', label: 'Assign 150 Virtual Nodes per physical server around the ring', detail: 'Smooths statistical skew AND spreads failover load evenly!' },
-            { id: 'mod', label: 'Switch back to `hash(key) % 3`', detail: 'Reintroduces massive key remapping whenever a node dies' },
+            { id: 'vnodes', label: 'Assign ~150 Virtual Nodes per physical server around the ring', detail: 'Smooths hash skew AND scatters failover load across all survivors!' },
+            { id: 'mod', label: 'Switch back to `hash(key) % 3`', detail: 'Breaks autoscaling with 75%+ key remapping' },
           ],
           correctOptionId: 'vnodes',
-          explanation: 'Exact! Virtual Nodes eliminate hash ring skew and let heterogeneous hardware carry weighted shares.',
+          explanation: 'Exact! Virtual Nodes eliminate hash skew and let larger machines hold proportionally more vnodes.',
         },
       ],
     },
     hints: [
       'Consistent Hashing moves only $K/N$ keys on rescale.',
-      'Virtual Nodes solve uneven ring spacing and hot-spot failover.',
+      'Virtual Nodes fix uneven ring gaps and distribute failover traffic across all healthy nodes.',
     ],
     ahaCard: {
-      headline: 'Consistent Hashing ($K/N$ Movement) + Virtual Nodes (Even Balance)',
-      mentalModel: 'Place servers on a clock face with 150 virtual pins each; keys walk clockwise to the nearest pin.',
-      whenToUse: 'Distributed caches, sharded NoSQL stores (DynamoDB/Cassandra), and sticky load balancers.',
+      headline: 'Consistent Hashing ($K/N$) + Virtual Nodes + Quorum ($W+R>N$)',
+      mentalModel: 'Hash Ring decides *where* data lives; Quorum decides consistency; LSM-Trees make writes fast.',
+      whenToUse: 'Design a Distributed Cache, Design DynamoDB/Cassandra KV Store, and stateful sharding.',
     },
   },
 
-  /* ===================== INTERMEDIATE (4-6) ===================== */
+  /* ===================== INTERMEDIATE — DISTRIBUTED WORKFLOWS & CORE CASE STUDIES (6-9) ===================== */
   {
     id: 'sd-3-rate-limiting',
     trackId: 'system-design',
     tier: 'intermediate',
-    order: 4,
-    title: 'API Gateway & Distributed Rate Limiting',
-    subtitle: 'Compare Token Bucket, Sliding Window, and atomic Redis Lua limiters',
-    estimatedMinutes: 5,
+    order: 6,
+    title: 'Case Studies: Distributed Rate Limiter & Notification System',
+    subtitle: 'Protect edges with Token Bucket / Sliding Window and scale multi-channel APNs/FCM/SMS alerts',
+    estimatedMinutes: 6,
     xpReward: 150,
     lesson: [
       {
-        title: 'Rate Limiting Algorithms Compared',
-        badge: 'ByteByteGo Classic',
-        body: '• **Token Bucket** (Stripe/AWS): Refills at steady rate up to burst cap — allows short bursts smoothly.\n• **Leaky Bucket**: Fixed-rate outflow queue — smooths traffic strictly, drops bursts.\n• **Fixed Window Counter**: Simple, but suffers a **2× boundary spike** (e.g., 100 reqs at 0:59 + 100 reqs at 1:01).\n• **Sliding Window Counter**: Weighted average of previous + current window — eliminates boundary spikes with tiny memory!',
+        title: 'Design a Distributed Rate Limiter',
+        badge: 'Handbook Starter #4',
+        body: '• **Token Bucket** (Stripe/AWS): Refills at $r$ tokens/sec up to capacity $B$ — supports legitimate bursts cleanly.\n• **Leaky Bucket**: Fixed-rate FIFO queue — smooths bursty traffic into a steady stream for fragile downstreams.\n• **Fixed Window Counter**: Simple `INCR key:minute`, but allows **2× traffic at minute boundaries** (00:59 + 01:01).\n• **Sliding Window Counter**: Weighted `curr_count + prev_count × overlap%` — accurate, O(1) memory, zero boundary spike!\nRun check-and-decrement inside an **atomic Redis Lua script** at the API Gateway and return **HTTP 429** with `X-RateLimit-Remaining` & `Retry-After` headers.',
         diagram: {
           nodes: [
-            { id: 'bot', label: 'Burst Traffic', sub: '500 req/s', tone: 'rose' },
-            { id: 'gw', label: 'API Gateway', sub: 'Atomic Redis Lua Script', tone: 'violet' },
-            { id: 'ok', label: 'Allowed → Backend', sub: 'HTTP 429 + Retry-After', tone: 'emerald' },
+            { id: 'bot', label: 'Client / Bot Traffic', sub: 'IP / User / API-Key', tone: 'rose' },
+            { id: 'gw', label: 'API Gateway', sub: 'Atomic Redis Lua Limiter', tone: 'violet' },
+            { id: 'ok', label: '200 OK or 429 Retry-After', sub: 'Protects DB & third-party quotas', tone: 'emerald' },
           ],
-          flow: 'Run check-and-decrement inside a single Redis Lua script to avoid distributed race conditions!',
+          flow: 'Two separate Redis calls (`GET` then `DECR`) race under concurrency — Lua scripts execute atomically!',
         },
-        pitfall:
-          'Running `GET count` then `INCR count` as two separate Redis calls from multiple API Gateways has a race condition! Always execute them atomically in a **Redis Lua script**.',
-        takeaway: 'Use Token Bucket (for bursts) or Sliding Window Counter in Redis via atomic Lua scripts, returning HTTP 429 + `Retry-After`.',
+        takeaway: 'Token Bucket (bursts) or Sliding Window Counter (smooth accuracy) + Atomic Redis Lua = gold-standard rate limiter.',
+      },
+      {
+        title: 'Design a Scalable Notification System (iOS, Android, SMS, Email)',
+        badge: 'Handbook Starter #5',
+        body: 'A global Notification Service sends 50M+ pushes/emails/SMS daily without losing critical OTPs or spamming users:\n1) **Validation & User Preferences**: Check opt-out settings & per-user frequency caps (Rate Limiter!) before queuing.\n2) **Channel & Priority Queues (Kafka/SQS)**: Separate **High-Priority OTP queue** from **Bulk Marketing queue** so a marketing blast never delays 2FA login codes — and isolate channels (`apns_q`, `fcm_q`, `sms_q`, `email_q`) so an email provider outage never blocks mobile pushes!\n3) **Worker Delivery + Deduplication**: Workers check `event_id` in Redis/DB (at-least-once dedup) and retry transient 3rd-party failures with **Exponential Backoff + DLQ**.',
+        pitfall: 'Putting password-reset OTPs and a 10-million-user promotional newsletter into the SAME FIFO queue delays login OTPs by 45 minutes!',
+        takeaway: 'Notification System = Preference & Rate Check → Separate Priority & Per-Channel Queues → Idempotent Workers + DLQ.',
       },
     ],
     interviewQA: [
       {
-        question: 'Why does Fixed Window rate limiting fail at window boundaries?',
+        question: 'How do you guarantee notifications are NEVER lost, while minimizing duplicate push alerts on a user’s phone?',
         answer:
-          'If the limit is 100 req/min, a user can send 100 requests at 12:00:59 and another 100 at 12:01:01 — pushing 200 requests in 2 seconds! Sliding Window Log or Sliding Window Counter solves this.',
-      },
-      {
-        question: 'Should rate limiting fail-open or fail-closed if Redis goes down?',
-        answer:
-          'Depends on risk: for public e-commerce browsing, **fail-open** (keep serving users, fall back to local per-node limits). For costly AI inference or auth/login brute-force protection, **fail-closed** or strict local fallback.',
+          'Persist the notification log in DB/Kafka BEFORE acking the caller (**at-least-once delivery** with worker retries + DLQ). Because strict "exactly-once" across external providers like APNs/Twilio is impossible, require callers to pass a unique `idempotency_key / notification_id` so workers deduplicate retries before calling the provider.',
+        interviewerFollowUp:
+          'What if Redis for your Rate Limiter crashes? (Decide **fail-open** vs. **fail-closed**: fail-open with local in-memory fallback token buckets so real users aren’t blocked, or fail-closed on sensitive `/login` / paid LLM endpoints!)',
       },
     ],
     game: {
@@ -351,9 +542,9 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       actions: [
         {
           id: 'rl',
-          label: 'Enable Edge Token-Bucket Rate Limiter in Redis (HTTP 429)',
+          label: 'Enable Edge Token-Bucket Rate Limiter in Redis Lua (HTTP 429)',
           command: 'gatewayctl rate-limit --path /api/search --rps 20 --burst 40 --key ip',
-          outcome: 'Scraper traffic dropped at the edge with HTTP 429 + Retry-After! DB CPU drops to 18% and /api/checkout recovers.',
+          outcome: 'Scraper traffic shed at the edge with HTTP 429 + Retry-After! DB CPU drops to 18% and /api/checkout recovers.',
         },
         {
           id: 'pool',
@@ -370,56 +561,63 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       ],
       correctActionId: 'rl',
     },
-    hints: ['Stop the flood at the edge (API Gateway) before it consumes DB connections.'],
+    hints: ['Shed abusive load at the API Gateway edge with HTTP 429 before it touches your database!'],
     ahaCard: {
-      headline: 'Shed Load Fast at the Edge (HTTP 429 + Atomic Redis Lua)',
-      mentalModel: 'Token Bucket allows legitimate bursts; Sliding Window prevents boundary spikes.',
-      whenToUse: 'Public APIs, login endpoints, search APIs, and multi-tenant SaaS protection.',
+      headline: 'Edge Atomic Rate Limiting · Isolate Priority & Channel Queues for Notifications',
+      mentalModel: 'Token Bucket caps abuse at the gate; separate High-Priority OTP queues from bulk marketing blasts.',
+      whenToUse: 'Design a Rate Limiter, Design a Notification System, and public API gateways.',
     },
   },
   {
     id: 'sd-4-async-queues',
     trackId: 'system-design',
     tier: 'intermediate',
-    order: 5,
-    title: 'Kafka, SQS & The Transactional Outbox Pattern',
-    subtitle: 'Decouple spikes with event streaming and solve the dual-write problem cleanly',
+    order: 7,
+    title: 'Kafka vs. SQS, Transactional Outbox & Design a Web Crawler',
+    subtitle: 'Decouple spikes, guarantee DB-to-event consistency, and crawl billions of pages politely',
     estimatedMinutes: 6,
     xpReward: 150,
     lesson: [
       {
-        title: 'SQS (Task Queue) vs. Kafka (Event Log)',
-        badge: 'Async Architecture',
-        body: '• **SQS / RabbitMQ**: Push/pull work queues — once a worker acknowledges a message, it is deleted. Great for background jobs (emails, PDFs) with a **Dead Letter Queue (DLQ)** for poison messages.\n• **Apache Kafka**: Durable, partitioned append-only log — multiple independent **Consumer Groups** (Analytics, Billing, Fraud) can read & replay the exact same event stream! Ordering is guaranteed **only within a single partition** (partition by `order_id` or `user_id`).',
+        title: 'Task Queues (SQS) vs. Event Logs (Kafka) & Transactional Outbox',
+        badge: 'Handbook Week 2',
+        body: '• **SQS / RabbitMQ**: Competing workers pull jobs & delete on ack + **Dead Letter Queue (DLQ)** for poison messages.\n• **Apache Kafka**: Partitioned append-only disk log — multiple **Consumer Groups** (Billing, Search Index, Fraud) independently read & replay events at millions/sec. Ordering holds **within 1 partition** (keyed by `entity_id`).\n• **Dual-Write Fix — Transactional Outbox**: Never commit to SQL and *then* call `kafka.send()` (a crash loses the event!). Insert the domain row AND an `outbox` row in **one ACID DB transaction**, then stream WAL via Debezium CDC to Kafka.',
         diagram: {
           nodes: [
-            { id: 'api', label: 'Order API', sub: 'Tx: Orders + Outbox', tone: 'blue' },
-            { id: 'q', label: 'Kafka / SQS', sub: 'Partitions + DLQ', tone: 'amber' },
-            { id: 'w', label: 'Consumer Groups', sub: 'Email, Invoice, Analytics', tone: 'emerald' },
+            { id: 'api', label: 'Service + ACID Tx', sub: 'Writes Order + Outbox row', tone: 'blue' },
+            { id: 'q', label: 'CDC → Kafka Partitions', sub: 'Ordered per key + replayable', tone: 'amber' },
+            { id: 'w', label: 'Consumer Groups + DLQ', sub: 'Idempotent async workers', tone: 'emerald' },
           ],
-          flow: 'Transactional Outbox solves dual-write: write Order + Event in ONE DB Tx, then relay to Kafka!',
+          flow: 'Transactional Outbox + Idempotent Consumers = zero lost events & safe at-least-once processing!',
         },
-        pitfall:
-          '**The Dual-Write Trap**: If your service commits to Postgres and THEN calls `kafka.send()`, a crash between those two lines loses the event forever! Fix it with the **Transactional Outbox Pattern** (write the event to an `outbox` table in the SAME SQL transaction, and relay via Debezium CDC or a poller).',
-        takeaway: 'Use queues to decouple slow work & absorb spikes; use Transactional Outbox to guarantee DB + Event consistency.',
+        takeaway: 'Pick SQS for simple background job queues; pick Kafka when multiple consumers, ordering per key, or event replay matter.',
+      },
+      {
+        title: 'Intermediate Case Study: Design a Web Crawler',
+        badge: 'Handbook Intermediate',
+        body: 'Crawling 1B+ web pages/month (Googlebot / AI training crawler) is a masterclass in **queue architecture**:\n1) **URL Frontier (2-Layer Queue)**: **Front Queues** score Priority (PageRank, update frequency); **Back Queues** group by hostname (`wikipedia.org` = Queue 7) with a delay timer so 1 worker thread hits a host politely (respecting `robots.txt` without DDoSing small sites!).\n2) **Local DNS Cache**: Standard DNS takes 10–100ms — crawlers maintain an async local DNS cache.\n3) **Two-Stage Deduplication**: **URL Bloom Filter** skips already-seen URLs; **Content SimHash / Checksum** skips mirror websites hosting identical HTML under different URLs!',
+        pitfall: 'Using a plain BFS queue without per-domain politeness queues can fire 5,000 parallel requests at one small blog when a page links to itself 5,000 times — getting your crawler IP-banned!',
+        takeaway: 'Web Crawler = Priority + Per-Host Politeness URL Frontier + Async DNS Cache + Bloom Filter (URL) & SimHash (Content) Dedup.',
       },
     ],
     interviewQA: [
       {
-        question: 'How does Kafka guarantee message ordering, and what is its scaling limit?',
+        question: 'In a Web Crawler, how do you avoid getting trapped in infinite calendar/query-param spider traps (`/calendar?day=2099-01-01`)?',
         answer:
-          'Kafka guarantees strict ordering ONLY within a single partition (by using a partition key like `user_id`). Within a single consumer group, max parallel consumers = number of partitions.',
+          'Enforce max URL length, cap crawl depth per domain, normalize canonical URLs (strip tracking params), detect repeating path patterns, and enforce per-domain crawl budgets in the URL Frontier.',
+        interviewerFollowUp:
+          'Why use SimHash instead of SHA-256 for HTML content deduplication? (SHA-256 changes completely if 1 timestamp or ad banner changes on the page! **SimHash / MinHash** detects *near-duplicate* pages with 95% identical text!)',
       },
       {
-        question: 'How do you solve the Dual-Write problem between Postgres and Kafka?',
+        question: 'In Kafka, if lag is growing on a 12-partition topic with 12 consumers in the group, does adding a 13th consumer help?',
         answer:
-          'Use the Transactional Outbox Pattern: insert the domain row AND the event row into an `outbox` table inside the SAME local ACID transaction. A CDC connector (Debezium) tails the DB WAL and publishes to Kafka reliably with at-least-once delivery.',
+          'No! In Kafka, 1 partition is assigned to at most 1 consumer within the same Consumer Group — Consumer #13 will sit idle. To scale further, increase partitions (note: changes `hash(key) % P`), optimize consumer batching/async I/O, or offload slow work to a worker thread pool.',
       },
     ],
     game: {
       engine: 'canvas-sim',
       scenario:
-        'Black Friday flash sale! Checkout API latency is 450ms because it waits synchronously for PDF invoices and emails. Get latency ≤ 80ms, throughput ≥ 2000 req/s, and availability ≥ 99.9% within $350/mo.',
+        'Black Friday flash sale! Checkout API latency is 450ms because it waits synchronously for PDF invoices and emails. Reach latency ≤ 80ms, throughput ≥ 2000 req/s, and availability ≥ 99.9% within $350/mo.',
       baseMetrics: { latencyMs: 450, throughputRps: 300, availabilityPct: 98.5, cost: 100 },
       targets: { maxLatencyMs: 80, minThroughputRps: 2000, minAvailabilityPct: 99.9, maxCost: 350 },
       maxNodes: 3,
@@ -428,14 +626,14 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       availableNodes: [
         {
           id: 'queue',
-          label: 'Message Queue (SQS/Kafka)',
+          label: 'Message Queue (Kafka / SQS)',
           category: 'Messaging',
           icon: 'layers',
           cost: 60,
           latencyDelta: -300,
           throughputBonus: 1200,
           availabilityBonus: 1.0,
-          description: 'Buffers spikes & decouples API from slow email/PDF jobs.',
+          description: 'Buffers spikes & decouples checkout from slow downstream work.',
         },
         {
           id: 'workers',
@@ -446,121 +644,229 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -90,
           throughputBonus: 800,
           availabilityBonus: 0.45,
-          description: 'Processes queued jobs reliably with Dead Letter Queue retries.',
+          description: 'Processes queued jobs idempotently with Dead Letter Queue retries.',
         },
         {
           id: 'sync-smtp',
-          label: 'Extra Sync Email Server',
+          label: 'Extra Synchronous Email Server',
           category: 'Anti-Pattern',
           icon: 'server',
           cost: 150,
           latencyDelta: -30,
           throughputBonus: 100,
           availabilityBonus: 0.1,
-          description: 'Still blocks the HTTP checkout thread!',
+          description: 'Still blocks user HTTP threads on external SMTP calls!',
         },
       ],
     },
-    hints: ['Decouple checkout using the Message Queue + Auto-Scaling Worker Pool + DLQ.'],
+    hints: ['Decouple checkout using the Message Queue + Auto-Scaling Worker Pool + DLQ ($280 total).'],
     ahaCard: {
-      headline: 'Queue = Shock Absorber · Transactional Outbox = Zero Lost Events',
-      mentalModel: 'Fast synchronous path for the user; reliable asynchronous queue + workers + DLQ for heavy lifting.',
-      whenToUse: 'Emails, video encoding, webhooks, order fulfillment, and spike-heavy ingestion.',
+      headline: 'Queues Absorb Spikes · Outbox Saves Events · Frontier Governs Crawlers',
+      mentalModel: 'Keep user-facing writes fast & atomic; push fan-out, crawling, and heavy jobs to partitioned queues + workers.',
+      whenToUse: 'Order pipelines, event-driven microservices, and Design a Web Crawler.',
+    },
+  },
+  {
+    id: 'sd-8-news-feed-chat',
+    trackId: 'system-design',
+    tier: 'intermediate',
+    order: 8,
+    title: 'Case Studies: Design Twitter/Instagram Feed & WhatsApp Chat',
+    subtitle: 'Solve celebrity hybrid fan-out and scale 10M real-time WebSocket chat connections',
+    estimatedMinutes: 6,
+    xpReward: 200,
+    lesson: [
+      {
+        title: 'Design Twitter / Instagram: Hybrid Fan-Out Architecture',
+        badge: 'Handbook Intermediate #1',
+        body: 'A social feed is extreme read-heavy (~100:1 reads to posts) with media stored in **S3 + Global CDN**:\n• **Fan-Out-on-Write (Push)**: When a normal user (<10k followers) posts, async workers push `post_id` into each follower’s pre-computed Redis timeline list → **O(1) instant feed reads**!\n• **The Celebrity Bottleneck**: When Taylor Swift (80M followers) posts, pushing 80M Redis writes stalls queues for minutes!\n• **Hybrid Fan-Out (Winning Design)**: **Push** for normal users, **skip push for celebrities (>50k followers)**, and **Pull & merge** followed celebrities’ latest posts at read time using **cursor-based pagination** (`?before_id=snowflake`)!',
+        diagram: {
+          nodes: [
+            { id: 'n', label: 'Normal Users (<50k)', sub: 'Fan-out-on-Write → Redis', tone: 'emerald' },
+            { id: 'c', label: 'Celebrities (50M+)', sub: 'Fan-out-on-Read (Pull & Merge)', tone: 'amber' },
+            { id: 'ws', label: 'WhatsApp: WebSockets', sub: 'Stateful GW + Pub/Sub + Inbox DB', tone: 'blue' },
+          ],
+          flow: 'Never use SQL `OFFSET 5000` on live feeds — always paginate with Snowflake ID cursors!',
+        },
+        takeaway: 'Social Feed = Media on S3/CDN + Hybrid Fan-Out (Push normal, Pull celebrities) + Cursor Pagination.',
+      },
+      {
+        title: 'Design WhatsApp / Slack: Stateful WebSockets & Ordering',
+        badge: 'Handbook Intermediate #2',
+        body: '• **Protocol**: **WebSockets** for full-duplex 1:1 & group chat (vs. **SSE** for 1-way server→client streams like ChatGPT tokens).\n• **Cross-Server Routing**: User A connects to `WS-Gateway-1`, User B connects to `WS-Gateway-9`. `ChatService` persists the message to a wide-column store (Cassandra/HBase partitioned by `channel_id`, sorted by **Snowflake `message_id`**), looks up B’s gateway in a **Redis Session Registry**, and pushes to `WS-Gateway-9` (or triggers **APNs/FCM push** if B is offline).\n• **Group Chat & Presence**: Small groups (<500) fan out per member inbox; online/last-seen status uses throttled client heartbeats (every 30s) queried on-demand for visible contacts only!',
+        pitfall: 'Broadcasting "User X went online" to all 2,000 contacts on every 5-second cellular reconnect creates a massive presence fan-out storm!',
+        takeaway: 'Chat = Stateful WebSocket Gateways + Session Registry + Per-Chat Snowflake Ordering + Offline Sync Cursor.',
+      },
+    ],
+    interviewQA: [
+      {
+        question: 'Why shouldn’t you rely on client phone `Date.now()` timestamps to order chat messages?',
+        answer:
+          'Client clocks drift by seconds or minutes! Instead, assign a server-generated monotonic **per-conversation sequence number** or **64-bit Snowflake ID** when the Chat Service accepts the message so every device renders the exact same history order.',
+        interviewerFollowUp:
+          'How do WhatsApp End-to-End Encrypted (E2EE) messages affect server storage? (The server stores only encrypted ciphertext blobs until delivered/acked across the user’s linked devices, using Public Key Pre-Keys — server-side full-text search is impossible by design!)',
+      },
+      {
+        question: 'When should you pick Server-Sent Events (SSE) instead of WebSockets?',
+        answer:
+          'Pick **SSE** when real-time updates flow strictly 1-way from server to browser (LLM token streaming, live sports scores, stock tickers). SSE uses standard HTTP/2, traverses corporate firewalls/load balancers effortlessly, and has built-in `Last-Event-ID` auto-reconnection.',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Make the two signature architectural calls in Design Twitter/Instagram & Design WhatsApp.',
+      complexityBadge: 'Hybrid Fan-Out + WS',
+      steps: [
+        {
+          visualTitle: 'Twitter/Instagram Feed: A creator with 40M followers publishes a post',
+          items: [
+            { label: 'Pure Push', value: '40M Redis writes!', state: 'highlight' },
+            { label: 'Hybrid Fan-Out', value: 'Pull + Merge on Read', state: 'found' },
+          ],
+          question: 'How do you serve feeds under 50ms without stalling write queues on celebrity posts?',
+          options: [
+            { id: 'hybrid', label: 'Hybrid Fan-Out: Push for normal accounts, Pull & merge celebrity posts at read time', detail: 'O(1) timeline cache for 99.9% of posts + zero 40M-write storms!' },
+            { id: 'push-all', label: 'Synchronously push to all 40M follower caches before returning HTTP 200', detail: 'Times out immediately and melts Redis!' },
+          ],
+          correctOptionId: 'hybrid',
+          explanation: 'Handbook textbook answer! Hybrid Fan-Out is the exact pattern used by large-scale social feeds.',
+        },
+        {
+          visualTitle: 'WhatsApp / Slack: 5M concurrent users exchanging live 1:1 & group messages',
+          items: [
+            { label: 'HTTP Polling', value: '10M empty req/s', state: 'eliminated' },
+            { label: 'WebSockets', value: 'Persistent Duplex', state: 'active' },
+          ],
+          question: 'Which architecture delivers live messages across distributed chat gateways reliably?',
+          options: [
+            { id: 'ws-pubsub', label: 'Stateful WebSocket Gateways + Session Registry + DurableKV (by chat_id, msg_id) + Offline Push', detail: 'Sub-50ms live routing + reliable sync when phones come back online' },
+            { id: 'poll-1s', label: 'Every phone sends HTTP GET `/messages` every 500ms', detail: '10M wasteful HTTP polls/sec drains batteries and melts load balancers!' },
+          ],
+          correctOptionId: 'ws-pubsub',
+          explanation: 'Spot on! Persistent WebSockets + Session Registry + durable per-chat message IDs + APNs/FCM fallback powers modern chat.',
+        },
+      ],
+    },
+    hints: [
+      'Celebrities break pure fan-out-on-write → use Hybrid Fan-Out.',
+      'Bidirectional low-latency chat → WebSockets + Session Registry + durable sequence IDs.',
+    ],
+    ahaCard: {
+      headline: 'Hybrid Fan-Out for Feeds · WebSockets + Session Registry for Chat',
+      mentalModel: 'Push small fan-outs, pull celebrity fan-outs; order chat by server sequence IDs, never client clocks.',
+      whenToUse: 'Design Twitter/X, Design Instagram, Design WhatsApp/Messenger/Slack.',
     },
   },
   {
     id: 'sd-5-idempotency',
     trackId: 'system-design',
     tier: 'intermediate',
-    order: 6,
-    title: 'Idempotency & Distributed Transactions (Saga vs. 2PC)',
-    subtitle: 'Prevent double charges on retries and coordinate multi-service workflows cleanly',
+    order: 9,
+    title: 'Case Study: Design a Payment System (Stripe-Style)',
+    subtitle: 'Idempotency keys, immutable double-entry ledgers, PSP webhooks & Sagas vs. 2PC',
     estimatedMinutes: 6,
     xpReward: 200,
     lesson: [
       {
-        title: 'Idempotency Keys + Saga Pattern',
-        badge: 'Payments & Reliability',
-        body: 'In distributed systems, networks drop responses and queues deliver **at-least-once**. Requiring a client-generated **`Idempotency-Key`** (stored with a UNIQUE constraint) ensures retries return the exact same result without double-charging.\n\nFor multi-microservice transactions (Order → Inventory → Payment), avoid blocking **Two-Phase Commit (2PC)** across microservices! Use the **Saga Pattern**: each service commits locally and emits an event; if Payment fails, compensating actions (`ReleaseInventory`, `CancelOrder`) roll back gracefully.',
+        title: 'Idempotency Keys & External PSP Retry Safety',
+        badge: 'Handbook Payment Guide',
+        body: 'In a **Payment System**, network timeouts happen constantly: if a mobile app posts `POST /v1/payments` and Wi-Fi drops, retrying without an **`Idempotency-Key`** charges the customer twice! Store `(merchant_id, idempotency_key)` with a **UNIQUE ACID constraint**:\n• **First request**: Insert key (`status = IN_PROGRESS`), call PSP (Stripe/Adyen), update status on webhook/response, save payload.\n• **Duplicate retry**: Return the saved response (or `409 In Progress`) without calling the PSP again!',
         diagram: {
           nodes: [
-            { id: 'k', label: 'Idempotency-Key', sub: 'Unique DB constraint', tone: 'blue' },
-            { id: 'sg', label: 'Saga Orchestrator', sub: 'Reserve → Charge → Ship', tone: 'amber' },
-            { id: 'cp', label: 'Compensating Tx', sub: 'Undo if step fails!', tone: 'emerald' },
+            { id: 'k', label: 'Idempotency-Key (UUID)', sub: 'Atomic UNIQUE insert', tone: 'blue' },
+            { id: 'psp', label: 'Payment Executor + PSP', sub: 'Sync token / Async Webhook', tone: 'violet' },
+            { id: 'lg', label: 'Double-Entry Ledger', sub: 'Debit + Credit = 0 (Append-only!)', tone: 'emerald' },
           ],
-          flow: 'At-Least-Once Delivery + Idempotency = Exactly-Once Business Effect!',
+          flow: 'At-Least-Once Retries + Idempotency Key = Exactly-Once Charge!',
         },
-        takeaway: 'Every payment/order endpoint needs an `Idempotency-Key`, and multi-service workflows use Sagas with compensating actions instead of 2PC.',
+        takeaway: 'Never move money without an Idempotency-Key persisted atomically before calling external payment rails.',
+      },
+      {
+        title: 'Double-Entry Ledger, Nightly Reconciliation & Sagas',
+        badge: 'Financial Integrity',
+        body: 'Three pillars interviewers expect in **Design a Payment System**:\n1) **Append-Only Double-Entry Ledger**: Never just `UPDATE wallet SET balance = balance - 50`! Record two immutable ledger rows (`Buyer -50`, `Seller/Escrow +50`) whose sum is always **0** — giving a complete audit trail.\n2) **Reconciliation**: PSP webhooks can be delayed or missed; run a nightly **Reconciliation Engine** comparing internal ledger rows against the PSP/bank settlement CSV and flagging mismatches.\n3) **Saga over 2PC**: Across Order → Inventory → Payment microservices, use **Sagas with idempotent compensating transactions** (`RefundPayment`, `ReleaseStock`) instead of lock-holding Two-Phase Commit (2PC).',
+        pitfall: 'Using floating-point `double / float` for money (`0.1 + 0.2 = 0.30000000000000004`) corrupts balances! Always store integer minor units (`cents: BIGINT`, e.g., `5000` for `$50.00`) + ISO currency code!',
+        takeaway: 'Payments = Integer Cents + Idempotency-Key + Append-Only Double-Entry Ledger + Nightly PSP Reconciliation.',
       },
     ],
     interviewQA: [
       {
-        question: 'Why is Two-Phase Commit (2PC) rarely used across modern microservices?',
+        question: 'What if your Payment Service charges the PSP successfully, then crashes BEFORE receiving the HTTP response?',
         answer:
-          '2PC holds database locks across multiple services while waiting on a central coordinator — creating high latency, poor availability (if the coordinator crashes, locks stay stuck), and tight coupling. Sagas keep locks short and local.',
+          'Two safety nets work together: 1) We persisted the payment intent as `PENDING` with the **same `Idempotency-Key`** *before* calling the PSP, so our retry worker safely re-sends the exact same `Idempotency-Key` to the PSP (zero double charge). 2) Asynchronous **PSP Webhooks** + the **Reconciliation Job** converge any stuck `PENDING` state to `SUCCEEDED` or `FAILED`.',
+        interviewerFollowUp:
+          'Why is Two-Phase Commit (2PC) avoided across microservices & external PSPs? (External PSPs don’t expose XA/2PC locks, and holding distributed DB locks across networks tanks availability whenever any node stalls — Sagas keep ACID locks strictly local!)',
       },
     ],
     game: {
       engine: 'code-lab',
       subMode: 'sequence',
-      language: 'Distributed API Flow',
+      language: 'Payment System Flow',
       prompt:
-        'Order the server steps to process a `POST /payments` request safely with an `Idempotency-Key`.',
+        'Order the server steps to execute a `POST /v1/payments` charge safely with an `Idempotency-Key` and Double-Entry Ledger.',
       blocks: [
-        { id: 'i3', code: 'Charge payment provider & save receipt', comment: 'Execute side effect once' },
-        { id: 'i1', code: 'Read Idempotency-Key header from request', comment: 'Identify logical operation' },
-        { id: 'i4', code: 'Store final response under Idempotency-Key & return 200', comment: 'Cache for future retries' },
-        { id: 'i2', code: 'Check DB: if key exists, return saved response immediately', comment: 'Short-circuit duplicate retry' },
+        { id: 'i3', code: 'Call PSP with Idempotency-Key & append Double-Entry Ledger (Debit/Credit)', comment: 'Execute charge & immutable audit entries' },
+        { id: 'i1', code: 'Extract Idempotency-Key & validate integer amount_cents > 0', comment: 'Validate request & minor units' },
+        { id: 'i4', code: 'Mark payment SUCCEEDED, cache response payload & return HTTP 200', comment: 'Finalize for future retries & reconciliation' },
+        { id: 'i2', code: 'Check DB atomically: if key already SUCCEEDED, return saved 200 immediately', comment: 'Short-circuit duplicate retry' },
       ],
       correctOrder: ['i1', 'i2', 'i3', 'i4'],
     },
-    hints: ['Check for an existing key BEFORE charging the payment provider!'],
+    hints: ['Validate input & key → Check existing key BEFORE calling PSP → Call PSP & write ledger → Save final response!'],
     ahaCard: {
-      headline: 'Idempotency Stops Double Charges · Saga Coordinates Microservices',
-      mentalModel: 'Treat retries as normal; deduplicate by Idempotency-Key and roll back multi-service failures with compensating actions.',
-      whenToUse: 'Payments, order creation, webhook handlers, and Kafka/SQS consumers.',
+      headline: 'Idempotency Key + Integer Cents + Double-Entry Ledger + Reconciliation',
+      mentalModel: 'Money never disappears or appears out of thin air: every debit pairs with a credit, and reconciliation verifies truth against the bank.',
+      whenToUse: 'Design a Payment System (Stripe/PayPal), wallets, billing, and e-commerce checkout.',
     },
   },
 
-  /* ===================== ADVANCED (7-9) ===================== */
+  /* ===================== ADVANCED — CONSENSUS, GEO-SYSTEMS & MASSIVE SCALE CASE STUDIES (10-13) ===================== */
   {
     id: 'sd-6-global-scale',
     trackId: 'system-design',
     tier: 'advanced',
-    order: 7,
-    title: 'Global Multi-Region, CAP/PACELC & Resilience Patterns',
-    subtitle: 'Beat the speed of light, trade consistency vs. latency, and stop cascading failures',
+    order: 10,
+    title: 'CAP, PACELC, Raft Consensus & Global Multi-Region',
+    subtitle: 'Understand leader election, split-brain prevention, and sub-50ms global resilience',
     estimatedMinutes: 6,
     xpReward: 200,
     lesson: [
       {
-        title: 'CAP, PACELC & Multi-Region Physics',
-        badge: 'Staff Architecture',
-        body: 'A round-trip packet from Tokyo to Virginia takes ~180ms purely due to physics. Global systems use **Geo-DNS + Edge CDN + Multi-Region clusters**. Remember **PACELC**:\n• If there is a **P**artition: choose **A**vailability (AP — DynamoDB/Cassandra) or **C**onsistency (CP — Banking/Spanner).\n• **E**lse (normal operation!): choose **L**atency (async replication) or **C**onsistency (sync quorum writes).',
+        title: 'CAP, PACELC & Raft Consensus (How Leaders Avoid Split-Brain)',
+        badge: 'Handbook Week 2 Deep Dive',
+        body: '• **CAP & PACELC**: During a network **P**artition, choose **A**vailability (AP: Cassandra/Dynamo) or **C**onsistency (CP: etcd/Spanner). **E**lse (normal operation), trade **L**atency (async replication) vs. **C**onsistency (sync quorum).\n• **Raft Consensus** (powers etcd, Kubernetes, CockroachDB, Kafka KRaft): Elects ONE Leader using randomized election timeouts + **monotonic Term numbers**. A write commits ONLY when a **majority quorum ($\lfloor N/2 \rfloor + 1$, e.g., 3 of 5 nodes)** persists the log entry — mathematically preventing **Split-Brain** because two isolated partitions cannot *both* hold a majority!',
         diagram: {
           nodes: [
-            { id: 'dns', label: 'Geo-DNS (Route 53)', sub: 'Routes to nearest healthy region', tone: 'violet' },
-            { id: 'cb', label: 'Circuit Breaker + Jitter', sub: 'Stops retry storms!', tone: 'amber' },
-            { id: 'ap', label: 'Multi-Region Clusters', sub: 'US / EU / APAC failover', tone: 'emerald' },
+            { id: 'rf', label: 'Raft Quorum (3 of 5)', sub: 'Majority prevents split-brain', tone: 'violet' },
+            { id: 'cb', label: 'Circuit Breaker + Jitter', sub: 'Stops retry storms', tone: 'amber' },
+            { id: 'mr', label: 'Geo-DNS + Multi-Region', sub: 'US / EU / APAC < 50ms', tone: 'emerald' },
           ],
-          flow: 'Resilience trio: Circuit Breaker (fail fast) + Bulkhead (isolate pools) + Exponential Backoff with Jitter',
+          flow: '3 nodes tolerate 1 failure · 5 nodes tolerate 2 failures (always deploy odd node counts in Raft!)',
         },
         pitfall:
-          'Retrying failed calls immediately in a tight loop creates a **Retry Storm** that DDoSes your own recovering service! Always use **Exponential Backoff + Random Jitter** + a **Circuit Breaker**.',
-        takeaway: 'Use Geo-DNS + CDN + Multi-Region for global latency/SLA, and Circuit Breakers + Jittered Backoff to prevent cascading outages.',
+          'Running a 4-node Raft cluster tolerates only **1** node failure (majority of 4 is 3!) — the exact same fault tolerance as 3 nodes, while adding extra network overhead! Always pick odd sizes (3 or 5).',
+        takeaway: 'Use Raft/Paxos for strongly consistent metadata/locks (odd cluster sizes 3 or 5), and PACELC to articulate global latency vs. consistency.',
+      },
+      {
+        title: 'Global Multi-Region & Anti-Fragile Resilience',
+        badge: 'Global Scale',
+        body: 'Tokyo-to-Virginia light propagation takes ~180ms RTT. Serve global users under 50ms with **Geo-DNS + Edge CDN + Regional Read Replicas (or Active-Active Regional Shards)**. Protect inter-service calls with **Circuit Breakers** (fail fast when downstream breaks), **Bulkheads** (isolated connection pools), and **Exponential Backoff + Random Jitter** (stops synchronized Retry Storms!).',
+        takeaway: 'Move reads/compute close to users via Geo-DNS + CDN, and guard every remote call with timeouts + jittered backoff + circuit breakers.',
       },
     ],
     interviewQA: [
       {
-        question: 'Why do senior engineers prefer PACELC over CAP alone?',
+        question: 'In distributed locking or leader election, what if the old Leader pauses for 10 seconds in JVM GC, wakes up, and still thinks it is the Leader?',
         answer:
-          'CAP only describes behavior during rare network partitions. PACELC also captures the everyday trade-off during normal operation: synchronous replication gives strong Consistency at higher Latency, while async replication gives low Latency with eventual consistency.',
+          'Use **Fencing Tokens** (monotonically increasing epoch/term numbers)! Every time a new leader acquires the lock/lease, the lock service increments `fencing_token` (e.g., 34 → 35). Storage servers reject any write carrying stale token `34` once they have seen `35` — completely neutralizing zombie leaders.',
+        interviewerFollowUp:
+          'Why do we pick 3 or 5 Raft nodes instead of 100 Raft nodes? (Every write requires majority replication from the single Leader — 100 nodes would saturate leader bandwidth and raise latency; use Raft for small control-plane/shard-group quorums!)',
       },
     ],
     game: {
       engine: 'canvas-sim',
       scenario:
-        'Your global SaaS must serve Asia & Europe with latency ≤ 45ms, throughput ≥ 5000 req/s, and 99.95% availability (survive full region outage) within $600/mo.',
+        'Your global SaaS must serve Asia, Europe & Americas with latency ≤ 45ms, throughput ≥ 5000 req/s, and ≥ 99.95% availability (survive a full regional outage) within $600/mo.',
       baseMetrics: { latencyMs: 210, throughputRps: 1000, availabilityPct: 99.0, cost: 150 },
       targets: { maxLatencyMs: 45, minThroughputRps: 5000, minAvailabilityPct: 99.95, maxCost: 600 },
       maxNodes: 4,
@@ -569,14 +875,14 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       availableNodes: [
         {
           id: 'geodns',
-          label: 'Geo-DNS + Health Failover',
+          label: 'Geo-DNS + Automated Health Failover',
           category: 'Routing',
           icon: 'globe',
           cost: 50,
           latencyDelta: -40,
           throughputBonus: 500,
           availabilityBonus: 0.45,
-          description: 'Directs users to nearest healthy region automatically.',
+          description: 'Routes users to nearest healthy region & fails over automatically.',
         },
         {
           id: 'cdn',
@@ -587,7 +893,7 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -75,
           throughputBonus: 2500,
           availabilityBonus: 0.2,
-          description: 'Terminates TLS & caches content in 200+ edge cities.',
+          description: 'Terminates TLS & serves cached assets in 200+ edge cities.',
         },
         {
           id: 'multi-region',
@@ -598,129 +904,56 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -60,
           throughputBonus: 2000,
           availabilityBonus: 0.34,
-          description: 'Independent compute & local read replicas in US, EU, and APAC.',
+          description: 'Independent compute & local replicas across US, EU, and APAC.',
         },
       ],
     },
-    hints: ['Deploy all 3 pillars of global scale: Geo-DNS, Global Edge CDN, and Active-Active Regional Clusters.'],
+    hints: ['Deploy all 3 global pillars: Geo-DNS + Global Edge CDN + Active-Active Regional Clusters ($560 total).'],
     ahaCard: {
-      headline: 'Move Compute Closer to Users · Know PACELC & Circuit Breakers',
-      mentalModel: 'Geo-DNS routes, CDN caches at edge, Multi-Region isolates blast radius, Circuit Breakers stop retry storms.',
-      whenToUse: 'Global SaaS, streaming platforms, e-commerce, and 99.99% SLAs.',
-    },
-  },
-  {
-    id: 'sd-8-news-feed-chat',
-    trackId: 'system-design',
-    tier: 'advanced',
-    order: 8,
-    title: 'FAANG HLD: News Feed (Hybrid Fan-Out) & Chat (WebSockets)',
-    subtitle: 'Solve the celebrity fan-out problem and design real-time bidirectional messaging',
-    estimatedMinutes: 6,
-    xpReward: 200,
-    lesson: [
-      {
-        title: 'News Feed: Why Pure Push Breaks on Celebrities',
-        badge: 'Hello Interview / ByteByteGo #1',
-        body: '• **Fan-out-on-Write (Push)**: When Alice posts, push `post_id` into all 500 of her followers’ pre-computed Redis timelines → O(1) instant feed reads!\n• **The Celebrity Trap**: If a celebrity with **50 million followers** posts, pushing 50M Redis writes causes massive lag!\n• **The Winning Answer — Hybrid Fan-Out**: Push for normal users (<10k followers), and **Fan-out-on-Read (Pull)** & merge celebrity posts at read time!',
-        diagram: {
-          nodes: [
-            { id: 'n', label: 'Normal User Posts', sub: 'Push to Redis timelines', tone: 'emerald' },
-            { id: 'c', label: 'Celebrity Posts (50M)', sub: 'Merged on Read (Pull!)', tone: 'amber' },
-            { id: 'ws', label: 'Chat: WebSockets', sub: 'Stateful GW + Redis Pub/Sub', tone: 'blue' },
-          ],
-          flow: 'Real-time protocols: WebSockets (bidirectional chat) · SSE (1-way LLM streaming/tickers) · Long Polling (fallback)',
-        },
-        takeaway: 'News Feed = Hybrid Fan-Out (Push normal + Pull celebrities). Chat = Stateful WebSocket servers connected via Redis Pub/Sub / Kafka + Sequence IDs for ordering.',
-      },
-    ],
-    interviewQA: [
-      {
-        question: 'In a Chat system (WhatsApp/Slack), how does Server A deliver a message to User B connected to Server C?',
-        answer:
-          'A Session Registry (Redis) maps `user_id -> ws_server_id`. Server A persists the message to DB (with a monotonic Snowflake/sequence ID for ordering), looks up User B’s gateway (`Server C`), and forwards it via Redis Pub/Sub or Kafka; if User B is offline, send a Push Notification (APNs/FCM).',
-      },
-      {
-        question: 'When should you pick Server-Sent Events (SSE) instead of WebSockets?',
-        answer:
-          'When communication is strictly 1-way server→client (like ChatGPT token streaming, live stock tickers, or notification feeds). SSE runs over plain HTTP/2, auto-reconnects natively, and works cleanly with standard HTTP proxies.',
-      },
-    ],
-    game: {
-      engine: 'algo-stepper',
-      goal: 'Make the two signature architectural calls in a FAANG News Feed & Real-Time Chat interview.',
-      complexityBadge: 'Hybrid Fan-Out + WS',
-      steps: [
-        {
-          visualTitle: 'Twitter/X Feed: A celebrity with 40M followers posts a photo',
-          items: [
-            { label: 'Pure Push', value: '40M writes!', state: 'highlight' },
-            { label: 'Hybrid', value: 'Pull + Merge', state: 'found' },
-          ],
-          question: 'How do you deliver this post without stalling the Redis write queue for minutes?',
-          options: [
-            { id: 'hybrid', label: 'Hybrid Fan-Out: Push for normal users, Pull & merge celebrity posts on feed read', detail: 'Fast reads + zero 40M-write celebrity storms!' },
-            { id: 'push-all', label: 'Synchronously push to all 40M followers before returning HTTP 200', detail: 'Times out immediately and melts Redis!' },
-          ],
-          correctOptionId: 'hybrid',
-          explanation: 'Gold-standard answer! Hybrid Fan-Out combines O(1) reads for 99.9% of posts with zero celebrity fan-out lag.',
-        },
-        {
-          visualTitle: 'Real-Time Chat App: 2M simultaneous users sending & receiving live messages',
-          items: [
-            { label: 'Short Poll', value: 'Wasteful HTTP', state: 'eliminated' },
-            { label: 'WebSockets', value: 'Full-Duplex', state: 'active' },
-          ],
-          question: 'Which protocol + cross-server routing design scales 2M bidirectional chat connections?',
-          options: [
-            { id: 'ws-pubsub', label: 'Persistent WebSockets + Redis Session Registry + Pub/Sub / Kafka routing', detail: 'Low-latency bidirectional delivery across many WS servers' },
-            { id: 'poll-1s', label: 'HTTP GET `/messages` every 500ms from every phone', detail: '4M empty HTTP requests/sec — destroys servers and phone batteries!' },
-          ],
-          correctOptionId: 'ws-pubsub',
-          explanation: 'Spot on! Persistent WebSockets + Pub/Sub cross-server routing + offline push notifications is the exact WhatsApp/Slack architecture.',
-        },
-      ],
-    },
-    hints: [
-      'Celebrities break pure fan-out-on-write → use Hybrid Fan-Out.',
-      'Bidirectional low-latency chat → WebSockets + Redis/Kafka cross-gateway routing.',
-    ],
-    ahaCard: {
-      headline: 'Hybrid Fan-Out for Feeds · WebSockets + Pub/Sub for Chat',
-      mentalModel: 'Push small fan-outs, pull huge fan-outs; use WebSockets for 2-way chat and SSE for 1-way streams.',
-      whenToUse: 'Social feeds, activity timelines, messaging apps, and collaborative live tools.',
+      headline: 'Raft Majority Prevents Split-Brain · Geo-DNS + Multi-Region Beats Physics',
+      mentalModel: 'Odd-sized Raft quorums (3 or 5) + Fencing Tokens secure consistency; Geo-DNS + CDN + Circuit Breakers deliver 99.99% global SLAs.',
+      whenToUse: 'Consensus/control planes, global SaaS architectures, and Staff+ system design rounds.',
     },
   },
   {
     id: 'sd-9-ticketmaster-flash-sale',
     trackId: 'system-design',
     tier: 'advanced',
-    order: 9,
-    title: 'FAANG HLD: Ticketmaster / Flash Sale (Zero Overselling)',
-    subtitle: 'Survive 100,000 concurrent buyers fighting for 10,000 seats without double-booking',
+    order: 11,
+    title: 'Case Studies: Design Ticketmaster & Hotel Booking',
+    subtitle: 'Survive 100,000 concurrent buyers fighting for scarce seats or rooms with zero overselling',
     estimatedMinutes: 6,
     xpReward: 250,
     lesson: [
       {
-        title: 'Absorbing the Spike + Locking the Exact Seat',
-        badge: 'Hello Interview Classic',
-        body: 'In a Taylor Swift Ticketmaster drop or Flash Sale, 100,000 buyers click "Buy" in 1 second for 10,000 seats. You must solve TWO problems:\n1) **Traffic Shock Absorption**: Put a **Virtual Waiting Room (Queue)** at the edge so only a controlled rate enters checkout.\n2) **Zero Double-Booking**: Hold a selected seat for 10 minutes using a **Redis Distributed Lock with TTL** (or DB row `status = HELD, expires_at` + **Optimistic Locking `WHERE status=\'AVAILABLE\' AND version=?`**). If payment fails or times out, the seat auto-releases!',
+        title: 'Ticketmaster Concert Drop: Waiting Room + 10-Min TTL Seat Hold',
+        badge: 'Handbook Advanced #1',
+        body: 'When 100,000 fans click "Buy" in the same second for 10,000 specific stadium seats:\n1) **Edge Virtual Waiting Room**: Queue excess users at the CDN/Edge via WebSockets/SSE tokens so checkout sees a smooth 2,000 req/s instead of collapsing.\n2) **Temporary Seat Hold (10-min TTL)**: Never hold an open SQL lock while a user types their credit card! Atomically claim the seat via Redis `SET seat:S14 user_9 NX EX 600` (or SQL `UPDATE seats SET status=\'HELD\', held_by=?, expires_at=now()+10m WHERE id=? AND (status=\'AVAILABLE\' OR expires_at < now())`).\n3) **Final Commit**: Payment webhook transitions `HELD → BOOKED` in an ACID DB with **Optimistic Concurrency (`version`)**.',
         diagram: {
           nodes: [
-            { id: 'wr', label: 'Virtual Waiting Room', sub: 'Smooths 100k → 2k/s', tone: 'violet' },
-            { id: 'hd', label: 'Redis Seat Hold (TTL 10m)', sub: 'Atomic SET NX EX', tone: 'amber' },
-            { id: 'db', label: 'ACID DB + Optimistic Lock', sub: 'Zero overselling!', tone: 'emerald' },
+            { id: 'wr', label: 'Edge Waiting Room', sub: 'Meters 100k → 2k/s', tone: 'violet' },
+            { id: 'hd', label: '10-Min TTL Seat Hold', sub: 'Atomic claim + auto-expiry', tone: 'amber' },
+            { id: 'db', label: 'ACID Booking DB', sub: 'Optimistic Lock · 0 oversells', tone: 'emerald' },
           ],
-          flow: 'Waiting Room protects checkout · Atomic seat hold + ACID DB commit guarantees 0 double-bookings!',
+          flow: 'Abandoned carts auto-release after 10m so the next fan can buy the seat!',
         },
-        takeaway: 'High-contention booking = Virtual Waiting Room + TTL Seat Reservation + ACID DB Optimistic/Pessimistic Lock.',
+        takeaway: 'Exact-seat booking = Edge Waiting Room + Short Atomic Logical Hold (TTL) + ACID Finalization.',
+      },
+      {
+        title: 'Hotel / Airbnb Booking: Date-Range Inventory Ledger',
+        badge: 'Handbook Intermediate/Adv',
+        body: 'Unlike Ticketmaster (exact seat `A12`), hotels sell **room types across date ranges** (e.g., 20 King Rooms for Dec 24–27). Model an inventory table keyed by `(hotel_id, room_type_id, stay_date)` with `total_inventory` and `total_reserved`. A 3-night booking atomically updates all 3 date rows in ONE ACID transaction checking `total_reserved + 1 <= total_inventory` (plus `Idempotency-Key` so double-clicks never book 2 rooms!).',
+        pitfall: 'Querying `SELECT COUNT(*) FROM bookings WHERE check_in < ? AND check_out > ?` without row/inventory locking allows two concurrent guests to both see "1 room left" and double-book!',
+        takeaway: 'Pre-populate `(hotel_id, room_type, date)` inventory rows so multi-night availability checks and atomic reservations touch just 3–7 indexed rows!',
       },
     ],
     interviewQA: [
       {
-        question: 'Why use a 10-minute TTL seat hold in Redis/DB instead of holding a SQL row lock during checkout?',
+        question: 'In Hotel Booking, hotels intentionally allow 5% overbooking (because of cancellations). How does your schema support controlled overbooking without messy hacks?',
         answer:
-          'Never hold a SQL transaction lock while a user types their credit card for 5 minutes — it exhausts DB connections and blocks other queries! A logical reservation (`status = HELD, held_until = now + 10m` or Redis `SET seat:A1 user NX EX 600`) commits in milliseconds and auto-expires cleanly.',
+          'In the `(hotel_id, room_type_id, date)` table, simply check `total_reserved + qty <= FLOOR(total_inventory * overbooking_factor)` (e.g., `1.05`) inside the exact same atomic SQL `UPDATE ... WHERE` guard — zero architectural changes needed!',
+        interviewerFollowUp:
+          'What if Redis holding a Ticketmaster 10-minute seat lock crashes before persistence? (Either make the SQL `seats` table with `status = HELD, expires_at` the source of truth — Postgres easily handles 5k–10k primary-key updates/sec! — and use Redis purely as a fast read-ahead cache for the seat map!)',
       },
     ],
     game: {
@@ -732,7 +965,7 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       maxNodes: 4,
       requiredNodeIds: ['waiting-room', 'seat-lock', 'acid-db'],
       forbiddenNodeIds: ['no-lock'],
-      flowLabels: ['100k Fans', 'Virtual Waiting Room', 'Redis TTL Seat Hold', 'ACID Booking DB'],
+      flowLabels: ['100k Fans', 'Virtual Waiting Room', 'TTL Seat Hold', 'ACID Booking DB'],
       availableNodes: [
         {
           id: 'waiting-room',
@@ -747,14 +980,14 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
         },
         {
           id: 'seat-lock',
-          label: 'Redis Atomic Seat Hold (SET NX + TTL)',
+          label: 'Atomic 10-Min TTL Seat Hold',
           category: 'Contention',
           icon: 'cache',
           cost: 90,
           latencyDelta: -200,
           throughputBonus: 1100,
           availabilityBonus: 0.5,
-          description: 'Reserves seats for 10m atomically and auto-releases abandoned carts.',
+          description: 'Reserves seats atomically for 10m and auto-releases abandoned carts.',
         },
         {
           id: 'acid-db',
@@ -765,7 +998,7 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
           latencyDelta: -80,
           throughputBonus: 500,
           availabilityBonus: 0.48,
-          description: 'Finalizes paid bookings atomically with zero double-booking.',
+          description: 'Finalizes bookings & date-range inventory with zero overselling.',
         },
         {
           id: 'no-lock',
@@ -781,13 +1014,168 @@ export const SYSTEM_DESIGN_LEVELS: Level[] = [
       ],
     },
     hints: [
-      'Never use Eventual-Consistency No-Lock Writes for limited seat inventory!',
-      'Combine Edge Virtual Waiting Room + Redis Atomic Seat Hold (TTL) + Multi-AZ ACID DB ($430/mo total).',
+      'Never use Eventual-Consistency No-Lock Writes for scarce seats or rooms!',
+      'Combine Edge Virtual Waiting Room + Atomic 10-Min TTL Seat Hold + Multi-AZ ACID DB ($430/mo total).',
     ],
     ahaCard: {
-      headline: 'Waiting Room Absorbs Spikes · TTL Hold + ACID DB Stops Overselling',
-      mentalModel: 'Logical 10-minute holds beat long SQL locks; atomic `SET NX EX` + DB version checks guarantee 0 double-bookings.',
-      whenToUse: 'Ticketing (Ticketmaster), flash sales, hotel/airline booking, and limited-edition drops.',
+      headline: 'Waiting Room Meters Spikes · TTL Hold + ACID Guard Stops Overselling',
+      mentalModel: 'Never hold SQL locks across user think-time; commit a logical `HELD + expires_at` reservation in 2ms instead.',
+      whenToUse: 'Design Ticketmaster, Design Airbnb/Hotel Booking, flight seats, and flash-sale inventory.',
+    },
+  },
+  {
+    id: 'sd-11-uber-geospatial',
+    trackId: 'system-design',
+    tier: 'advanced',
+    order: 12,
+    title: 'Case Study: Design Uber (Real-Time Geospatial Indexing)',
+    subtitle: 'Ingest 1M+ GPS pings/sec and match nearby drivers in milliseconds with Geohash, QuadTree & H3',
+    estimatedMinutes: 6,
+    xpReward: 250,
+    lesson: [
+      {
+        title: 'Why Plain SQL Lat/Lng Queries Melt at Uber Scale',
+        badge: 'Handbook Advanced #2',
+        body: 'Let’s do the **Uber / DoorDash scale math**: 5M active drivers sending GPS pings every 4 seconds = **1.25 Million location writes/sec**! Writing 1.25M updates/sec into a traditional relational B-Tree on `(lat, lng)` destroys disk I/O, and 2D range scans (`WHERE lat BETWEEN ... AND lng BETWEEN ...`) can only efficiently range-scan one B-Tree dimension.\n\n**Solution**: Ingest driver GPS over persistent **WebSockets** into an **in-memory Redis Location Store** (ephemeral latest position) while streaming pings to **Kafka** asynchronously for ETA ML & trip history!',
+        diagram: {
+          nodes: [
+            { id: 'dr', label: '5M Drivers (WS)', sub: '1.25M GPS pings/sec', tone: 'blue' },
+            { id: 'geo', label: 'In-Memory Geo Index', sub: 'Redis Geohash / H3 Hex Cells', tone: 'emerald' },
+            { id: 'mt', label: 'Dispatch + Lock', sub: 'Atomic driver offer (15s TTL)', tone: 'violet' },
+          ],
+          flow: 'Hot ephemeral locations live in RAM (Redis Geo/H3) · Durable trip state lives in sharded ACID DB!',
+        },
+        takeaway: 'Separate high-frequency ephemeral GPS pings (in-memory geospatial index) from durable trip/payment transactions (ACID DB).',
+      },
+      {
+        title: 'Geohash vs. QuadTree vs. Uber H3 Hexagons',
+        badge: 'Geospatial Deep Dive',
+        body: '• **Geohash** (Redis `GEOADD`): Encodes 2D `(lat, lng)` into a 1D Base32 string (`"9q8yyk"` $\\approx$ 1.2km $\\times$ 0.6km). Nearby points share string prefixes! *Caveat*: Two cars 10 meters apart across a cell boundary can have different prefixes — **always query the target cell + all 8 neighbor cells**!\n• **QuadTree**: In-memory tree recursively splitting cells into 4 quadrants when driver count $> K$ — adapts to dense downtown NYC vs. empty deserts, but tree rebalancing under 1.25M moving writes/sec needs care.\n• **Uber H3 (Hexagonal Hierarchical Spatial Index)**: Divides Earth into **hexagons** — every neighbor cell center is at the **exact same distance** (no diagonal square corners!), ideal for smooth surge pricing & radius rings!',
+        pitfall: 'Sending a ride offer to 10 nearby drivers simultaneously without an atomic dispatch lock causes 3 drivers to accept the exact same rider!',
+        takeaway: 'Query target cell + neighbor ring (Geohash/H3), rank by road-network ETA, and lock the offered driver atomically with a 15s accept TTL.',
+      },
+    ],
+    interviewQA: [
+      {
+        question: 'In Geohash, why is `WHERE geohash LIKE \'9q8yy%\'` alone buggy when a rider stands near the edge of cell `9q8yy`?',
+        answer:
+          'A driver 20 meters across the border in cell `9q8yz` (or even across the Prime Meridian where the first character flips!) won’t match the prefix! Always compute the rider’s Geohash cell **plus its 8 surrounding neighbor cells**, fetch drivers from all 9 cells in Redis, and filter/sort by actual distance/ETA.',
+        interviewerFollowUp:
+          'Why did Uber build H3 hexagons instead of rectangular Geohash grids? (Squares have 4 edge neighbors and 4 diagonal corner neighbors at $\\sqrt{2}\\times$ distance — hexagons have 6 equidistant neighbors, making radius expansion and surge-pricing smoothing uniform!)',
+      },
+    ],
+    game: {
+      engine: 'algo-stepper',
+      goal: 'Solve the 3 core interviewer deep-dives in Design Uber / DoorDash.',
+      complexityBadge: '1.25M GPS Writes/s',
+      steps: [
+        {
+          visualTitle: 'Deep Dive 1: 5M active drivers ping GPS every 4s (1.25M writes/sec)',
+          items: [
+            { label: 'Disk SQL B-Tree', value: 'I/O Meltdown!', state: 'highlight' },
+            { label: 'In-Memory Redis Geo + Kafka', value: '<2ms RAM update', state: 'found' },
+          ],
+          question: 'Where should live driver coordinates be updated on every 4-second ping?',
+          options: [
+            { id: 'ram-geo', label: 'Sharded In-Memory Geospatial Store (Redis Geo / H3) + async Kafka for history', detail: 'Handles 1M+ ephemeral RAM updates/sec without disk B-Tree thrashing!' },
+            { id: 'pg-update', label: 'Synchronous `UPDATE drivers SET lat=?, lng=?` on a single Postgres primary', detail: '1.25M disk updates/sec overwhelms WAL & MVCC vacuuming immediately' },
+          ],
+          correctOptionId: 'ram-geo',
+          explanation: 'Spot on! Live driver GPS is ephemeral — keep current cell positions in sharded RAM and stream historical breadcrumbs via Kafka.',
+        },
+        {
+          visualTitle: 'Deep Dive 2: Rider stands 15m inside the eastern edge of Geohash cell `9q8yyk`',
+          items: [
+            { label: 'Rider Cell', value: '9q8yyk (0 drivers)', state: 'active' },
+            { label: '20m East Cell', value: '9q8yym (3 drivers!)', state: 'found' },
+          ],
+          question: 'How does your nearby-driver lookup avoid missing the 3 drivers just 20 meters away?',
+          options: [
+            { id: 'nine-cells', label: 'Query the rider’s cell PLUS all 8 surrounding neighbor cells (or H3 k-ring), then rank by road ETA', detail: 'Solves geospatial cell boundary edge cases cleanly!' },
+            { id: 'one-cell', label: 'Only query exact prefix `9q8yyk`', detail: 'Misses drivers right across the invisible cell line!' },
+          ],
+          correctOptionId: 'nine-cells',
+          explanation: 'Classic interview differentiator! Always query the center cell + neighbor ring and lock 1 driver offer at a time with a 15s TTL.',
+        },
+      ],
+    },
+    hints: [
+      '1.25M ephemeral GPS writes/sec belong in sharded RAM (Redis Geo/H3), not disk B-Trees.',
+      'Geohash boundaries split nearby points — always query the 8 neighbor cells too!',
+    ],
+    ahaCard: {
+      headline: 'In-Memory Geo Index (Geohash/H3) + Neighbor Ring Lookup + Atomic Dispatch Lock',
+      mentalModel: 'Ephemeral location pings live in sharded RAM; query center + neighbor cells; lock driver offers sequentially with a 15s TTL.',
+      whenToUse: 'Design Uber/Lyft, DoorDash/Grab delivery tracking, Yelp/Google Maps nearby search.',
+    },
+  },
+  {
+    id: 'sd-12-youtube-dropbox',
+    trackId: 'system-design',
+    tier: 'advanced',
+    order: 13,
+    title: 'Case Studies: Design YouTube & Dropbox (Large Media & Sync)',
+    subtitle: 'Master presigned chunk uploads, SHA-256 deduplication, DAG transcoding & HLS/DASH streaming',
+    estimatedMinutes: 6,
+    xpReward: 250,
+    lesson: [
+      {
+        title: 'Never Proxy Gigabytes Through API Servers: Presigned Chunking',
+        badge: 'Handbook Advanced #3',
+        body: 'In **Design YouTube** and **Design Dropbox / Google Drive**, files are 100MB to 50GB. Streaming raw bytes through stateless API servers saturates NIC bandwidth and fails from scratch if Wi-Fi drops at 99%!\n\n**Winning Upload Pattern**:\n1) Client splits file locally into **fixed 4MB–8MB Chunks** and computes each chunk’s **SHA-256 hash**.\n2) Metadata API checks which chunk hashes already exist (**Dropbox Block-Level Deduplication & Delta Sync**: editing 1 page of a 500MB deck uploads **only the 1 changed 4MB chunk**!) and returns **Presigned S3 Multipart URLs** for missing chunks.\n3) Client uploads chunks **in parallel directly to S3** with per-chunk retry/resume!',
+        diagram: {
+          nodes: [
+            { id: 'cl', label: 'Client Chunker (4MB)', sub: 'SHA-256 delta check', tone: 'blue' },
+            { id: 's3', label: 'Direct Presigned S3', sub: 'Bypasses API servers!', tone: 'amber' },
+            { id: 'dag', label: 'Transcode DAG → Edge CDN', sub: 'HLS/DASH adaptive chunks', tone: 'emerald' },
+          ],
+          flow: 'Control Plane (Metadata DB) stays tiny & fast · Data Plane (S3 + Edge CDN) carries petabytes!',
+        },
+        takeaway: 'Separate Control Plane (Metadata API) from Data Plane (Direct Presigned S3 4MB Chunks + CDN).',
+      },
+      {
+        title: 'YouTube Video Pipeline: Parallel Transcoding DAG & HLS/DASH',
+        badge: 'Video Streaming',
+        body: 'Once raw video chunks land in S3, an event triggers a **Parallel Transcoding DAG** (via Kafka/Step Functions):\n1) **Split** raw video into short GOPs/segments (2–6 seconds) so 50 workers transcode a 1-hour video in parallel!\n2) **Encode** multiple resolutions & codecs (`360p, 720p, 1080p, 4K` in `H.264 / VP9 / AV1`), generate thumbnails, audio tracks & AI captions.\n3) **Adaptive Bitrate Streaming (HLS `.m3u8` / DASH)**: Players download 4-second segments from **Edge CDN** (95%+ hit rate on viral videos) and seamlessly switch 4K $\\leftrightarrow$ 480p mid-playback as cellular bandwidth fluctuates!',
+        pitfall: 'Serving video via a single progressive `MP4` download forces mobile users on 4G to buffer forever or wastes gigabytes when they watch only 15 seconds!',
+        takeaway: 'YouTube = Presigned Multipart Upload → Segment-Parallel Transcoding DAG → HLS/DASH Adaptive Streaming via Edge CDN.',
+      },
+    ],
+    interviewQA: [
+      {
+        question: 'In Dropbox, how do other linked laptops learn immediately when you edit a file, without polling every second?',
+        answer:
+          'Maintain a lightweight notification channel (**Long Polling or WebSocket/SSE**) from the Notification Service! Metadata DB stores file versions (`version = 4` with optimistic concurrency); when Laptop A commits chunk metadata for `v5`, the Notification Service nudges Laptop B, which fetches ONLY the missing chunk hashes from S3.',
+        interviewerFollowUp:
+          'Should Dropbox compress chunks BEFORE or AFTER encrypting them on the client? (Always **compress BEFORE encrypting**! Encrypted ciphertext has high entropy and is mathematically incompressible!)',
+      },
+      {
+        question: 'In YouTube, transcoding every uploaded video into 6 resolutions × 3 codecs is huge CPU cost — how do you optimize cost?',
+        answer:
+          '**Popularity-tiered lazy encoding**: immediately transcode fast H.264 360p/720p/1080p so the video is playable in seconds, and defer expensive compute-heavy **AV1 / 4K** encoding only to videos whose view velocity crosses a popularity threshold!',
+      },
+    ],
+    game: {
+      engine: 'code-lab',
+      subMode: 'sequence',
+      language: 'YouTube / Dropbox Media Pipeline',
+      prompt:
+        'Assemble the end-to-end architecture flow for uploading, deduplicating, transcoding, and streaming a 2GB 4K video at YouTube/Dropbox scale.',
+      blocks: [
+        { id: 'm3', code: 'S3 completion event triggers parallel DAG workers to transcode 4s segments (360p..4K) & HLS manifest', comment: 'Async parallel transcoding DAG' },
+        { id: 'm1', code: 'Client splits video into 4MB chunks, hashes SHA-256, and requests Presigned S3 URLs from Metadata API', comment: 'Control plane + delta check' },
+        { id: 'm4', code: 'Viewers stream adaptive HLS/DASH 4s segments from Global Edge CDN based on live bandwidth', comment: 'Adaptive edge playback' },
+        { id: 'm2', code: 'Client uploads missing 4MB chunks directly to S3 in parallel (resumable, bypassing API servers)', comment: 'Direct data-plane upload' },
+      ],
+      correctOrder: ['m1', 'm2', 'm3', 'm4'],
+    },
+    hints: [
+      'Chunk & request Presigned URLs (Control Plane) → Upload directly to S3 (Data Plane) → Run parallel Transcoding DAG → Stream HLS/DASH via Edge CDN!',
+    ],
+    ahaCard: {
+      headline: 'Separate Control Plane & Data Plane · 4MB Chunks + Presigned S3 + HLS Edge CDN',
+      mentalModel: 'Metadata API handles kilobytes (JSON + SHA-256 + presigned URLs); S3, DAG workers, and Edge CDNs handle petabytes.',
+      whenToUse: 'Design YouTube/Netflix, Design Dropbox/Google Drive, and any large-file AI/media pipeline.',
     },
   },
 ];

@@ -27,12 +27,12 @@ export const TRACKS: TrackMeta[] = [
     id: 'system-design',
     title: 'System Design',
     shortTitle: 'System Design',
-    tagline: 'Architect Scalable, Resilient Distributed Systems',
+    tagline: '45-Min Interview Framework, Distributed Systems & Classic HLD Case Studies',
     description:
-      'Design real architectures with Load Balancers, Caches, Rate Limiters, Message Queues, and Global CDNs under live traffic.',
+      'Follow the System Design Handbook roadmap: 45-min framework & capacity math, caching, consistent hashing, Raft/PACELC, plus Bitly, Rate Limiter, Notifications, Crawler, WhatsApp, Twitter, Payments, Ticketmaster, Uber & YouTube.',
     accent: 'violet',
     icon: 'network',
-    skills: ['Load Balancing', 'Caching', 'Rate Limiting', 'Queues', 'CDN', 'High Availability'],
+    skills: ['45-Min Framework', 'Bitly & Snowflake', 'Caching & Hashing', 'Kafka & Payments', 'Feed & Chat', 'Uber & YouTube'],
   },
   {
     id: 'dev-craft',

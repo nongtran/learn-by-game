@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1.6 Complete — 11 Tracks (96 Dual-Mode Levels), 100% Real Interview Q&A Coverage (~190 Q&As), Dark/Light Mode, Deployed to GitHub Pages
-- **Last Completed Step**: Added senior-interview **Real Interview Q&A** coverage to ALL remaining 9 tracks (Algorithms, Dev Craft, AWS Cloud, DevOps, Database, English, AI Engineering, Frontend, Design Patterns) via modular `src/data/interviewQA/` registries — now 96/96 levels have Real Interview Q&A!
+- **Active Phase**: v1.7 Complete — 11 Tracks (100 Dual-Mode Levels), 100% Real Interview Q&A Coverage, Dark/Light Mode, Deployed to GitHub Pages
+- **Last Completed Step**: Upgraded **System Design** track to 13 levels aligned with `systemdesignhandbook.com` (6-step 45-minute Interview Framework & Back-of-the-Envelope Math, L4/L7 & Latency Numbers, Caching & L1/Hot-Key Salting, Bitly URL Shortener & 64-bit Snowflake IDs, Consistent Hashing & Dynamo KV Quorums, Rate Limiter & Notification System, Kafka/Outbox & Web Crawler, Twitter Hybrid Fan-Out & WhatsApp WebSockets, Stripe Payment System Double-Entry Ledger, Raft Consensus & PACELC Multi-Region, Ticketmaster & Hotel Booking, Uber Geospatial Geohash/QuadTree/H3, and YouTube/Dropbox Presigned Chunking & HLS Transcoding DAGs).
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
@@ -44,7 +44,7 @@
 ## Phase 4: 7-Track Curriculum (45 Dual-Mode Levels: Lesson + Game)
 - [x] Track 1: **Java** (`src/data/levels/java.ts` — 9 senior-interview levels with Real Interview Q&A: TLAB/Stack/Heap/Metaspace, Records/Sealed/Polymorphism, HashMap Treeification & ConcurrentHashMap Java 7 vs. 8+, Streams & ForkJoinPool, JMM/volatile/DCL, G1 vs. Generational ZGC, Deadlocks/jstack, Virtual Threads & Pinning, Spring `@Transactional` Proxy Traps)
 - [x] Track 2: **Algorithms** (`src/data/levels/algorithms.ts` — 6 levels: Basic → Intermediate → Advanced)
-- [x] Track 3: **System Design** (`src/data/levels/systemDesign.ts` — 9 FAANG-interview levels with Real Interview Q&A: L4/L7 & Latency Numbers, Caching & 3 Cache Killers, Consistent Hashing & Virtual Nodes, Rate Limiting Algorithms, Kafka/SQS & Transactional Outbox, Idempotency & Saga vs. 2PC, Multi-Region & CAP/PACELC, News Feed Hybrid Fan-Out & Chat WebSockets, Ticketmaster/Flash Sale Zero-Overselling)
+- [x] Track 3: **System Design** (`src/data/levels/systemDesign.ts` — 13 System Design Handbook levels with Real Interview Q&A: 45-Min Framework & Scale Math, L4/L7 & Latency Numbers, Caching/Eviction & 3 Cache Killers, Bitly URL Shortener & Snowflake IDs, Consistent Hashing & KV Quorums, Rate Limiter & Notification System, Kafka/Outbox & Web Crawler, Twitter Hybrid Fan-Out & WhatsApp Chat, Stripe Payment System & Double-Entry Ledger, Raft Consensus & Multi-Region PACELC, Ticketmaster & Hotel Booking, Uber Geospatial Geohash/H3, YouTube & Dropbox Chunking/HLS)
 - [x] Track 4: **Dev Craft** (`src/data/levels/devCraft.ts` — 6 levels: Basic → Intermediate → Advanced)
 - [x] Track 5: **AWS Cloud** (`src/data/levels/awsCloud.ts` — 6 levels: Basic → Intermediate → Advanced)
 - [x] Track 6: **DevOps & SRE** (`src/data/levels/devops.ts` — 6 levels: Basic → Intermediate → Advanced)
