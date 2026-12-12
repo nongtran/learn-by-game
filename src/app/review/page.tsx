@@ -16,6 +16,7 @@ import { ALL_LEVELS } from '@/data/curriculum';
 import { TRACKS } from '@/data/tracks';
 import { useProgress } from '@/context/ProgressContext';
 import { TIER_STYLES } from '@/lib/theme';
+import { RichText } from '@/components/RichText';
 
 export default function ReviewPage() {
   const { getLevelProgress } = useProgress();
@@ -143,10 +144,11 @@ export default function ReviewPage() {
                   <Sparkles className="h-4 w-4" />
                   {current.ahaCard.headline}
                 </div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">{current.ahaCard.mentalModel}</p>
-                <p className="mt-2 text-xs text-emerald-900 dark:text-emerald-100/80">
-                  <strong>When to use:</strong> {current.ahaCard.whenToUse}
-                </p>
+                <RichText text={current.ahaCard.mentalModel} className="text-sm font-medium text-slate-900 dark:text-white" />
+                <div className="mt-2 text-xs text-emerald-900 dark:text-emerald-100/80">
+                  <strong>When to use: </strong>
+                  <RichText text={current.ahaCard.whenToUse} className="inline" />
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">

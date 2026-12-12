@@ -15,6 +15,42 @@ export type Tier = 'basic' | 'intermediate' | 'advanced';
 
 export type LearningMode = 'lesson' | 'game';
 
+export interface DiagramNode {
+  id: string;
+  label: string;
+  sub?: string;
+  tone?: 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'slate';
+  /** Interactive deep-dive note revealed when learner clicks this diagram node */
+  details?: string;
+  metric?: string;
+}
+
+export interface CodeComparison {
+  language: string;
+  badTitle: string;
+  badCode: string;
+  goodTitle: string;
+  goodCode: string;
+  whyItMatters: string;
+}
+
+export interface TradeoffTable {
+  title?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface QuickCheck {
+  question: string;
+  options: { id: string; label: string; why: string }[];
+  correctId: string;
+}
+
+export interface ExternalReference {
+  label: string;
+  url: string;
+}
+
 export interface LessonSlide {
   title: string;
   badge?: string;
@@ -25,9 +61,12 @@ export interface LessonSlide {
     snippet: string;
     caption?: string;
   };
+  comparison?: CodeComparison;
+  tradeoffs?: TradeoffTable;
+  quickCheck?: QuickCheck;
   diagram?: {
-    nodes: { id: string; label: string; sub?: string; tone?: 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'slate' }[];
-    flow: string; // concise visual caption e.g. "Client → Load Balancer → App Servers → Cache/DB"
+    nodes: DiagramNode[];
+    flow: string;
   };
   pitfall?: string;
   takeaway: string;
@@ -157,7 +196,9 @@ export type GameChallenge =
 
 export interface InterviewQA {
   question: string;
+  weakAnswer?: string;
   answer: string;
+  rubric?: string[];
   interviewerFollowUp?: string;
 }
 
@@ -172,6 +213,7 @@ export interface Level {
   xpReward: number;
   lesson: LessonSlide[];
   interviewQA?: InterviewQA[];
+  references?: ExternalReference[];
   game: GameChallenge;
   hints: string[];
   ahaCard: {

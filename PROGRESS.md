@@ -8,8 +8,8 @@
 
 ## Current Checkpoint
 
-- **Active Phase**: v1.7 Complete — 11 Tracks (100 Dual-Mode Levels), 100% Real Interview Q&A Coverage, Dark/Light Mode, Deployed to GitHub Pages
-- **Last Completed Step**: Upgraded **System Design** track to 13 levels aligned with `systemdesignhandbook.com` (6-step 45-minute Interview Framework & Back-of-the-Envelope Math, L4/L7 & Latency Numbers, Caching & L1/Hot-Key Salting, Bitly URL Shortener & 64-bit Snowflake IDs, Consistent Hashing & Dynamo KV Quorums, Rate Limiter & Notification System, Kafka/Outbox & Web Crawler, Twitter Hybrid Fan-Out & WhatsApp WebSockets, Stripe Payment System Double-Entry Ledger, Raft Consensus & PACELC Multi-Region, Ticketmaster & Hotel Booking, Uber Geospatial Geohash/QuadTree/H3, and YouTube/Dropbox Presigned Chunking & HLS Transcoding DAGs).
+- **Active Phase**: v2.0 Complete — 11 Tracks (112 Interactive Senior-Level Dual-Mode Levels), LessonPlayer 2.0 Workbench, Upgraded 4 Game Engines, 100% Mock Interview Rubric & Reference Coverage, Deployed to GitHub Pages
+- **Last Completed Step**: Built `RichText.tsx` + **LessonPlayer 2.0** (clickable diagram node inspectors, Before/After production code switchers, Trade-Off Decision Matrices, Active-Recall Quick Checks, Senior Mock Interview Simulator with scratchpad/weak-answer traps/self-score rubrics, and authoritative references); upgraded all 4 game engines (keyboard shortcuts, trap diagnostics, ↑/↓ reordering, Chaos Surge preview, telemetry tabs); expanded Algorithms, Dev Craft, AWS Cloud & DevOps from 6 → 9 levels each (**112 total levels**); and enriched **112/112 levels** against gold-standard industry benchmarks.
 - **Next Action (Optional v2 Enhancements)**:
   - Add more advanced levels per track (e.g., Spring Boot internals, Kafka partitioning, Terraform modules, Postgres MVCC vacuuming)
   - Add bilingual UI toggle (e.g., English / Vietnamese)
@@ -43,11 +43,11 @@
 
 ## Phase 4: 7-Track Curriculum (45 Dual-Mode Levels: Lesson + Game)
 - [x] Track 1: **Java** (`src/data/levels/java.ts` — 9 senior-interview levels with Real Interview Q&A: TLAB/Stack/Heap/Metaspace, Records/Sealed/Polymorphism, HashMap Treeification & ConcurrentHashMap Java 7 vs. 8+, Streams & ForkJoinPool, JMM/volatile/DCL, G1 vs. Generational ZGC, Deadlocks/jstack, Virtual Threads & Pinning, Spring `@Transactional` Proxy Traps)
-- [x] Track 2: **Algorithms** (`src/data/levels/algorithms.ts` — 6 levels: Basic → Intermediate → Advanced)
+- [x] Track 2: **Algorithms** (`src/data/levels/algorithms.ts` — 9 NeetCode/TIH levels: Two Pointers, Sliding Window, Binary Search, BFS/DFS, DP, Dijkstra, Monotonic Stack, Heaps & Merge Intervals, Trie & Union-Find)
 - [x] Track 3: **System Design** (`src/data/levels/systemDesign.ts` — 13 System Design Handbook levels with Real Interview Q&A: 45-Min Framework & Scale Math, L4/L7 & Latency Numbers, Caching/Eviction & 3 Cache Killers, Bitly URL Shortener & Snowflake IDs, Consistent Hashing & KV Quorums, Rate Limiter & Notification System, Kafka/Outbox & Web Crawler, Twitter Hybrid Fan-Out & WhatsApp Chat, Stripe Payment System & Double-Entry Ledger, Raft Consensus & Multi-Region PACELC, Ticketmaster & Hotel Booking, Uber Geospatial Geohash/H3, YouTube & Dropbox Chunking/HLS)
-- [x] Track 4: **Dev Craft** (`src/data/levels/devCraft.ts` — 6 levels: Basic → Intermediate → Advanced)
-- [x] Track 5: **AWS Cloud** (`src/data/levels/awsCloud.ts` — 6 levels: Basic → Intermediate → Advanced)
-- [x] Track 6: **DevOps & SRE** (`src/data/levels/devops.ts` — 6 levels: Basic → Intermediate → Advanced)
+- [x] Track 4: **Dev Craft** (`src/data/levels/devCraft.ts` — 9 senior craft levels: Git Flow, Guard Clauses, SOLID, Patterns, Testing Pyramid, Memory Leaks, Hexagonal Clean Architecture, Production API Contracts/RFC 9457, TOCTOU Race Conditions)
+- [x] Track 5: **AWS Cloud** (`src/data/levels/awsCloud.ts` — 9 Well-Architected levels: IAM & S3, VPC Subnets, Serverless, Auto Scaling, CloudFront OAC, FinOps & VPC Endpoints, DynamoDB Single-Table & Hot Partitions, SNS/SQS/EventBridge Messaging, Multi-Region DR & Aurora Global)
+- [x] Track 6: **DevOps & SRE** (`src/data/levels/devops.ts` — 9 Google SRE / K8s levels: Docker BuildKit/Distroless, Nginx Proxy, CI/CD, K8s Probes, Canary Rollouts, Terraform Drift, Linux Namespaces/cgroups & CoreDNS `ndots`, Google SRE SLOs & Burn-Rate Alerts, K8s `SIGTERM` Zero-Drop Shutdown & PDBs)
 - [x] Track 7: **Database Engineering** (`src/data/levels/database.ts` — 9 levels: SQL Joins, Normalization, NoSQL, B-Tree/Composite Indexes, EXPLAIN Query Optimization, ACID Transactions, Locks & Deadlocks, Partitioning & Pruning, Horizontal Sharding & Read Replicas)
 - [x] Track 8: **English: Fluency, Business & IT** (`english.ts` + `businessEnglish.ts` + `itEnglish.ts` — 18 unified levels across Basic → Intermediate → Advanced: Core English, Business Communication, and IT/Engineering English)
 - [x] Track 9: **AI & Agentic Engineering** (`src/data/levels/aiEngineering.ts` — 9 levels: LLMs vs. Agents, Token Saving & Context Engineering, AI Enablement Rules/Skills/MCP, Deterministic AI Workflows, AI Automation & HITL, AI-Native SDLC, Multi-Agent Orchestration, AI Evals & Observability, Production Agentic Architecture)

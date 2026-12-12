@@ -9,8 +9,13 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
+  ArrowUp,
+  ArrowDown,
+  X,
+  Activity,
 } from 'lucide-react';
 import { OpsSimChallenge } from '@/types/curriculum';
+import { RichText } from '@/components/RichText';
 
 interface OpsSimEngineProps {
   challenge: OpsSimChallenge;
@@ -19,12 +24,11 @@ interface OpsSimEngineProps {
 }
 
 export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEngineProps) {
-  // Pipeline state
   const [orderedIds, setOrderedIds] = useState<string[]>([]);
   const [pipeResult, setPipeResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // Incident state
   const [chosenActionId, setChosenActionId] = useState<string | null>(null);
+  const [telemetryView, setTelemetryView] = useState<'all' | 'metrics' | 'logs'>('all');
   const [incidentResult, setIncidentResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
   if (challenge.subMode === 'pipeline') {
@@ -34,17 +38,31 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
       .filter((s): s is NonNullable<typeof s> => Boolean(s));
     const totalSec = placed.reduce((sum, s) => sum + s.durationSec, 0);
 
+    const moveStage = (idx: number, dir: -1 | 1) => {
+      const target = idx + dir;
+      if (target < 0 || target >= orderedIds.length) return;
+      setPipeResult(null);
+      setOrderedIds((prev) => {
+        const copy = [...prev];
+        const [item] = copy.splice(idx, 1);
+        copy.splice(target, 0, item);
+        return copy;
+      });
+    };
+
     const runPipeline = () => {
+      const firstWrongIdx = orderedIds.findIndex(
+        (id, i) => id !== challenge.correctOrder[i]
+      );
       const ok =
-        orderedIds.length === challenge.correctOrder.length &&
-        orderedIds.every((id, i) => id === challenge.correctOrder[i]);
+        orderedIds.length === challenge.correctOrder.length && firstWrongIdx === -1;
       if (ok) {
         setPipeResult({ ok: true, msg: 'Pipeline green! All stages passed cleanly.' });
         onSuccess();
       } else {
         setPipeResult({
           ok: false,
-          msg: 'Pipeline failed — check stage dependencies, caching order, or safety gates.',
+          msg: `Stage #${firstWrongIdx + 1} ran out of order — reorder with ↑/↓ to fix dependencies, caching, or safety gates!`,
         });
         onMistake();
       }
@@ -55,9 +73,9 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
         <div className="glass-card p-5">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-400">
             <Terminal className="h-4 w-4" />
-            DevOps &amp; Git Pipeline Builder
+            Workflow &amp; Pipeline Builder
           </div>
-          <p className="text-sm text-slate-200 sm:text-base">{challenge.prompt}</p>
+          <RichText text={challenge.prompt} className="text-sm text-slate-200 sm:text-base" />
           <p className="mt-1.5 text-xs text-slate-400">{challenge.context}</p>
         </div>
 
@@ -89,7 +107,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
               ))}
               {remaining.length === 0 && (
                 <div className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">
-                  All stages queued. Ready to execute!
+                  All stages queued! Adjust order with ↑/↓ if needed, then execute.
                 </div>
               )}
             </div>
@@ -99,7 +117,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
           <div className="glass-panel p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                Pipeline Sequence ({totalSec}s)
+                Pipeline Sequence ({totalSec}s · ↑/↓ Reorder)
               </span>
               <button
                 type="button"
@@ -114,23 +132,51 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
             </div>
             <div className="min-h-[160px] space-y-2 rounded-xl border border-dashed border-slate-700 bg-surface-950/70 p-3">
               {placed.map((s, idx) => (
-                <button
+                <div
                   key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setPipeResult(null);
-                    setOrderedIds((prev) => prev.filter((x) => x !== s.id));
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5 text-left transition hover:border-rose-400/60"
+                  className="flex w-full items-center gap-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5"
                 >
                   <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300">
                     {idx + 1}
                   </span>
                   <div className="flex-1">
                     <div className="text-xs font-bold text-white">{s.label}</div>
-                    <div className="font-mono text-[11px] text-sky-800 dark:text-sky-200/80">{s.command}</div>
+                    <div className="font-mono text-[11px] text-sky-800 dark:text-sky-200/80">
+                      {s.command}
+                    </div>
                   </div>
-                </button>
+                  <div className="flex items-center gap-1 text-sky-300">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveStage(idx, -1)}
+                      className="rounded p-1 hover:bg-sky-500/20 disabled:opacity-30"
+                      title="Move up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === placed.length - 1}
+                      onClick={() => moveStage(idx, 1)}
+                      className="rounded p-1 hover:bg-sky-500/20 disabled:opacity-30"
+                      title="Move down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPipeResult(null);
+                        setOrderedIds((prev) => prev.filter((x) => x !== s.id));
+                      }}
+                      className="rounded p-1 hover:bg-rose-500/25 hover:text-rose-300"
+                      title="Remove"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
               ))}
               {placed.length === 0 && (
                 <div className="py-10 text-center text-xs text-slate-500">
@@ -143,7 +189,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
 
         {/* Simulated Terminal Output on Success */}
         {pipeResult?.ok && (
-          <div className="rounded-xl border border-emerald-500/30 bg-surface-950 p-4 font-mono text-xs text-emerald-300">
+          <div className="terminal-dark rounded-xl border border-emerald-500/30 bg-slate-950 p-4 font-mono text-xs text-emerald-300">
             {challenge.successOutput.map((line) => (
               <div key={line}>&gt; {line}</div>
             ))}
@@ -170,9 +216,9 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
               }`}
             >
               {pipeResult.ok ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
               ) : (
-                <XCircle className="h-4 w-4 text-rose-300" />
+                <XCircle className="h-4 w-4 shrink-0 text-rose-300" />
               )}
               {pipeResult.msg}
             </div>
@@ -198,57 +244,83 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
 
   return (
     <div className="space-y-5">
-      {/* Alert Banner + Live Metrics */}
+      {/* Alert Banner + Telemetry View Filter */}
       <div className="glass-card border-rose-500/40 p-5">
-        <div className="mb-3 flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-300">
-            <AlertOctagon className="h-3.5 w-3.5" />
-            {challenge.severity} INCIDENT
-          </span>
-          <h3 className="text-base font-bold text-white">{challenge.alertTitle}</h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-300">
+              <AlertOctagon className="h-3.5 w-3.5" />
+              {challenge.severity} WAR ROOM
+            </span>
+            <h3 className="text-base font-bold text-white">{challenge.alertTitle}</h3>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-lg border border-slate-700 bg-surface-900 p-0.5 text-[11px]">
+            {(['all', 'metrics', 'logs'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setTelemetryView(tab)}
+                className={`rounded-md px-2.5 py-1 font-semibold capitalize transition ${
+                  telemetryView === tab
+                    ? 'bg-cyan-500 text-slate-950'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {challenge.metrics.map((m) => (
-            <div
-              key={m.label}
-              className={`rounded-xl border p-3 ${
-                m.status === 'crit'
-                  ? 'border-rose-500/40 bg-rose-500/10'
-                  : m.status === 'warn'
-                    ? 'border-amber-500/40 bg-amber-500/10'
-                    : 'border-emerald-500/30 bg-emerald-500/10'
-              }`}
-            >
-              <div className="text-[11px] text-slate-400">{m.label}</div>
-              <div className="mt-0.5 font-mono text-base font-bold text-white">{m.value}</div>
-            </div>
-          ))}
-        </div>
+        {(telemetryView === 'all' || telemetryView === 'metrics') && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {challenge.metrics.map((m) => (
+              <div
+                key={m.label}
+                className={`rounded-xl border p-3 ${
+                  m.status === 'crit'
+                    ? 'border-rose-500/40 bg-rose-500/10'
+                    : m.status === 'warn'
+                      ? 'border-amber-500/40 bg-amber-500/10'
+                      : 'border-emerald-500/30 bg-emerald-500/10'
+                }`}
+              >
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>{m.label}</span>
+                  <Activity className="h-3 w-3 opacity-60" />
+                </div>
+                <div className="mt-0.5 font-mono text-base font-bold text-white">{m.value}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Simulated Log Stream */}
-      <div className="terminal-dark overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
-        <div className="border-b border-slate-800 bg-slate-900 px-4 py-2 font-mono text-xs text-slate-400">
-          live-production-logs.stream
+      {(telemetryView === 'all' || telemetryView === 'logs') && (
+        <div className="terminal-dark overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
+          <div className="border-b border-slate-800 bg-slate-900 px-4 py-2 font-mono text-xs text-slate-400">
+            live-production-logs.stream
+          </div>
+          <div className="space-y-1 p-4 font-mono text-xs text-slate-200">
+            {challenge.logs.map((log, i) => (
+              <div
+                key={i}
+                className={
+                  log.includes('ERROR') || log.includes('FATAL') || log.includes('DEADLOCK')
+                    ? 'text-rose-300'
+                    : log.includes('WARN')
+                      ? 'text-amber-300'
+                      : 'text-slate-200'
+                }
+              >
+                {log}
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="space-y-1 p-4 font-mono text-xs text-slate-200">
-          {challenge.logs.map((log, i) => (
-            <div
-              key={i}
-              className={
-                log.includes('ERROR') || log.includes('FATAL') || log.includes('DEADLOCK')
-                  ? 'text-rose-300'
-                  : log.includes('WARN')
-                    ? 'text-amber-300'
-                    : 'text-slate-300'
-              }
-            >
-              {log}
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
 
       {/* Remediation Actions */}
       <div className="glass-card p-5">
@@ -272,7 +344,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
                 }`}
               >
                 <div className="text-sm font-bold text-white">{act.label}</div>
-                <div className="mt-1.5 rounded bg-surface-950 px-2 py-1 font-mono text-[11px] text-cyan-300">
+                <div className="mt-1.5 rounded bg-slate-950 px-2 py-1 font-mono text-[11px] text-cyan-300">
                   $ {act.command}
                 </div>
               </button>
@@ -293,7 +365,7 @@ export function OpsSimEngine({ challenge, onSuccess, onMistake }: OpsSimEnginePr
             ) : (
               <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
             )}
-            <span>{incidentResult.msg}</span>
+            <RichText text={incidentResult.msg} />
           </div>
         )}
       </div>

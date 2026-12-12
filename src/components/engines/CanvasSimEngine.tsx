@@ -17,6 +17,7 @@ import {
   Globe,
   Cpu,
   ArrowRight,
+  Flame,
 } from 'lucide-react';
 import { CanvasSimChallenge } from '@/types/curriculum';
 
@@ -43,6 +44,7 @@ interface CanvasSimEngineProps {
 
 export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEngineProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [chaosMode, setChaosMode] = useState(false);
   const [simResult, setSimResult] = useState<{
     passed: boolean;
     messages: string[];
@@ -58,17 +60,17 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
   );
 
   const metrics = useMemo(() => {
-    const latencyMs = Math.max(
+    const rawLatency = Math.max(
       5,
       challenge.baseMetrics.latencyMs +
         selectedNodes.reduce((acc, n) => acc + n.latencyDelta, 0)
     );
-    const throughputRps = Math.max(
+    const rawThroughput = Math.max(
       10,
       challenge.baseMetrics.throughputRps +
         selectedNodes.reduce((acc, n) => acc + n.throughputBonus, 0)
     );
-    const availabilityPct = Math.min(
+    const rawAvail = Math.min(
       99.99,
       Number(
         (
@@ -79,8 +81,16 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
     );
     const cost =
       challenge.baseMetrics.cost + selectedNodes.reduce((acc, n) => acc + n.cost, 0);
-    return { latencyMs, throughputRps, availabilityPct, cost };
-  }, [challenge.baseMetrics, selectedNodes]);
+
+    // Optional Chaos Preview (shows what happens under a sudden 1.3x spike / AZ blip)
+    const latencyMs = chaosMode ? Math.round(rawLatency * 1.18) : rawLatency;
+    const throughputRps = chaosMode ? Math.round(rawThroughput * 0.92) : rawThroughput;
+    const availabilityPct = chaosMode
+      ? Number(Math.max(90, rawAvail - (selectedNodes.length < 2 ? 1.5 : 0.03)).toFixed(2))
+      : rawAvail;
+
+    return { latencyMs, throughputRps, availabilityPct, cost, rawLatency, rawThroughput, rawAvail };
+  }, [challenge.baseMetrics, selectedNodes, chaosMode]);
 
   const toggleNode = (id: string) => {
     setSimResult(null);
@@ -95,24 +105,24 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
     setAnimating(true);
     setTimeout(() => {
       const failures: string[] = [];
-      if (metrics.latencyMs > challenge.targets.maxLatencyMs) {
+      if (metrics.rawLatency > challenge.targets.maxLatencyMs) {
         failures.push(
-          `Latency too high: ${metrics.latencyMs}ms (target ≤ ${challenge.targets.maxLatencyMs}ms)`
+          `Latency too high: ${metrics.rawLatency}ms (SLA target ≤ ${challenge.targets.maxLatencyMs}ms)`
         );
       }
-      if (metrics.throughputRps < challenge.targets.minThroughputRps) {
+      if (metrics.rawThroughput < challenge.targets.minThroughputRps) {
         failures.push(
-          `Throughput too low: ${metrics.throughputRps} req/s (target ≥ ${challenge.targets.minThroughputRps} req/s)`
+          `Throughput too low: ${metrics.rawThroughput} req/s (SLA target ≥ ${challenge.targets.minThroughputRps} req/s)`
         );
       }
-      if (metrics.availabilityPct < challenge.targets.minAvailabilityPct) {
+      if (metrics.rawAvail < challenge.targets.minAvailabilityPct) {
         failures.push(
-          `Availability too low: ${metrics.availabilityPct}% (target ≥ ${challenge.targets.minAvailabilityPct}%)`
+          `Availability too low: ${metrics.rawAvail}% (SLA target ≥ ${challenge.targets.minAvailabilityPct}%)`
         );
       }
       if (metrics.cost > challenge.targets.maxCost) {
         failures.push(
-          `Over budget: $${metrics.cost}/mo (budget ≤ $${challenge.targets.maxCost}/mo)`
+          `Over FinOps budget: $${metrics.cost}/mo (budget ≤ $${challenge.targets.maxCost}/mo)`
         );
       }
 
@@ -123,7 +133,7 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
         const names = missingRequired
           .map((id) => challenge.availableNodes.find((n) => n.id === id)?.label || id)
           .join(', ');
-        failures.push(`Missing essential architecture component(s): ${names}`);
+        failures.push(`Missing essential architectural pillar(s): ${names}`);
       }
 
       const usedForbidden = (challenge.forbiddenNodeIds || []).filter((forb) =>
@@ -133,7 +143,7 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
         const names = usedForbidden
           .map((id) => challenge.availableNodes.find((n) => n.id === id)?.label || id)
           .join(', ');
-        failures.push(`Anti-pattern detected: remove ${names}`);
+        failures.push(`Production anti-pattern detected — remove: ${names}`);
       }
 
       setAnimating(false);
@@ -141,7 +151,7 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
         setSimResult({
           passed: true,
           messages: [
-            'All traffic & SLA targets met! Your architecture handled the simulated load cleanly.',
+            `All SLA & FinOps targets met! Flow verified: ${challenge.flowLabels.join(' → ')}.`,
           ],
         });
         onSuccess();
@@ -161,8 +171,23 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
     <div className="space-y-5">
       {/* Scenario Brief */}
       <div className="glass-card p-5">
-        <div className="mb-1 text-xs font-bold uppercase tracking-wider text-cyan-400">
-          Architecture Mission
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+            Architecture Blueprint Simulator
+          </div>
+          <button
+            type="button"
+            onClick={() => setChaosMode((c) => !c)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+              chaosMode
+                ? 'border-amber-400 bg-amber-500/20 text-amber-300'
+                : 'border-slate-700 bg-surface-900 text-slate-400 hover:border-amber-400/50'
+            }`}
+            title="Preview how your architecture behaves during a traffic surge & single-node blip"
+          >
+            <Flame className="h-3.5 w-3.5" />
+            {chaosMode ? 'Chaos Surge Preview: ON' : 'Preview Chaos Surge'}
+          </button>
         </div>
         <p className="text-sm text-slate-200 sm:text-base">{challenge.scenario}</p>
 
@@ -176,7 +201,7 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
             }`}
           >
             <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
-              <Gauge className="h-3.5 w-3.5" /> Latency
+              <Gauge className="h-3.5 w-3.5" /> P99 Latency
             </div>
             <div className="mt-1 text-lg font-bold text-white">{metrics.latencyMs}ms</div>
             <div className="text-[11px] text-slate-400">
@@ -280,7 +305,9 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
                   <NodeIcon name={node.icon} className="h-4 w-4 text-violet-300" />
                   <div>
                     <div className="text-xs font-bold text-white">{node.label}</div>
-                    <div className="text-[10px] text-slate-300">${node.cost}/mo</div>
+                    <div className="text-[10px] text-slate-300">
+                      ${node.cost}/mo · {node.latencyDelta > 0 ? `+${node.latencyDelta}` : node.latencyDelta}ms
+                    </div>
                   </div>
                   <Trash2 className="ml-1 h-3.5 w-3.5 text-slate-400 opacity-0 transition group-hover:text-rose-300 group-hover:opacity-100" />
                 </button>
@@ -325,6 +352,9 @@ export function CanvasSimEngine({ challenge, onSuccess, onMistake }: CanvasSimEn
                     <span className="rounded bg-surface-950 px-1.5 py-0.5 font-mono text-[11px] text-amber-300">
                       ${node.cost}
                     </span>
+                  </div>
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    {node.category}
                   </div>
                   <p className="text-xs text-slate-400">{node.description}</p>
                 </div>

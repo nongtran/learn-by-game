@@ -12,6 +12,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { Level } from '@/types/curriculum';
+import { RichText } from '@/components/RichText';
 import { CanvasSimEngine } from '@/components/engines/CanvasSimEngine';
 import { AlgoStepperEngine } from '@/components/engines/AlgoStepperEngine';
 import { CodeLabEngine } from '@/components/engines/CodeLabEngine';
@@ -101,7 +102,7 @@ export function GameShell({
               <span className="mt-0.5 rounded bg-amber-200 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
                 H{i + 1}
               </span>
-              <span>{hint}</span>
+              <RichText text={hint} className="flex-1" />
             </div>
           ))}
         </div>
@@ -173,10 +174,11 @@ export function GameShell({
               <Sparkles className="h-4 w-4" />
               Aha! Concept Card — {level.ahaCard.headline}
             </div>
-            <p className="mb-2 text-sm text-slate-200">{level.ahaCard.mentalModel}</p>
-            <p className="text-xs text-slate-400">
-              <strong className="text-slate-200">When to use:</strong> {level.ahaCard.whenToUse}
-            </p>
+            <RichText text={level.ahaCard.mentalModel} className="mb-2 text-sm text-slate-200" />
+            <div className="text-xs text-slate-400">
+              <strong className="text-slate-200">When to use: </strong>
+              <RichText text={level.ahaCard.whenToUse} className="inline" />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">

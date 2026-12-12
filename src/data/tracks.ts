@@ -21,7 +21,7 @@ export const TRACKS: TrackMeta[] = [
       'Step through Big-O, Two Pointers, Binary Search, BFS/DFS, Dijkstra, and DP tables visually until patterns stick.',
     accent: 'cyan',
     icon: 'cpu',
-    skills: ['Big-O', 'Two Pointers', 'Binary Search', 'BFS/DFS', 'Dijkstra', 'DP'],
+    skills: ['Two Pointers', 'Binary Search', 'BFS/DFS', 'Monotonic Stack', 'Heaps & Intervals', 'DP, Trie & DSU'],
   },
   {
     id: 'system-design',
@@ -43,7 +43,7 @@ export const TRACKS: TrackMeta[] = [
       'Master branching & rebasing, refactor smelly code with SOLID principles, apply design patterns, and ship rock-solid tests.',
     accent: 'emerald',
     icon: 'code',
-    skills: ['Git Flow', 'Clean Code', 'SOLID', 'Design Patterns', 'Testing', 'Refactoring'],
+    skills: ['Git Flow', 'Clean Code & SOLID', 'Testing Pyramid', 'Hexagonal Arch', 'API Contracts', 'Race Conditions'],
   },
   {
     id: 'aws-cloud',
@@ -54,7 +54,7 @@ export const TRACKS: TrackMeta[] = [
       'Secure IAM & S3, architect VPC subnets, build Serverless APIs with Lambda & DynamoDB, and survive regional failover.',
     accent: 'amber',
     icon: 'cloud',
-    skills: ['IAM & S3', 'VPC', 'Lambda', 'DynamoDB', 'Auto Scaling', 'Multi-Region'],
+    skills: ['IAM, S3 & VPC', 'Serverless', 'DynamoDB Internals', 'SNS/SQS/EventBridge', 'Auto Scaling', 'Multi-Region DR'],
   },
   {
     id: 'devops',
@@ -65,7 +65,7 @@ export const TRACKS: TrackMeta[] = [
       'Optimize Docker layers, assemble CI/CD pipelines, orchestrate Kubernetes, roll out Canary releases, and resolve SEV-1 outages.',
     accent: 'sky',
     icon: 'terminal',
-    skills: ['Docker', 'CI/CD', 'Kubernetes', 'Terraform', 'Canary', 'Observability'],
+    skills: ['Docker & Nginx', 'CI/CD & Terraform', 'K8s & CoreDNS', 'Canary Rollouts', 'Google SRE SLOs', 'SIGTERM & PDBs'],
   },
   {
     id: 'database',

@@ -9,8 +9,12 @@ import {
   XCircle,
   Layers,
   Code2,
+  ArrowUp,
+  ArrowDown,
+  X,
 } from 'lucide-react';
 import { CodeLabChallenge } from '@/types/curriculum';
+import { RichText } from '@/components/RichText';
 
 interface CodeLabEngineProps {
   challenge: CodeLabChallenge;
@@ -19,11 +23,9 @@ interface CodeLabEngineProps {
 }
 
 export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngineProps) {
-  // Sequence sub-mode state
   const [assembledIds, setAssembledIds] = useState<string[]>([]);
   const [seqFeedback, setSeqFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // Debug sub-mode state
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [selectedFix, setSelectedFix] = useState<string | null>(null);
   const [debugFeedback, setDebugFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -34,10 +36,24 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
       .map((id) => challenge.blocks.find((b) => b.id === id))
       .filter((b): b is NonNullable<typeof b> => Boolean(b));
 
+    const moveBlock = (idx: number, dir: -1 | 1) => {
+      const target = idx + dir;
+      if (target < 0 || target >= assembledIds.length) return;
+      setSeqFeedback(null);
+      setAssembledIds((prev) => {
+        const copy = [...prev];
+        const [item] = copy.splice(idx, 1);
+        copy.splice(target, 0, item);
+        return copy;
+      });
+    };
+
     const handleRunSequence = () => {
+      const firstWrongIdx = assembledIds.findIndex(
+        (id, i) => id !== challenge.correctOrder[i]
+      );
       const isMatch =
-        assembledIds.length === challenge.correctOrder.length &&
-        assembledIds.every((id, i) => id === challenge.correctOrder[i]);
+        assembledIds.length === challenge.correctOrder.length && firstWrongIdx === -1;
 
       if (isMatch) {
         setSeqFeedback({
@@ -48,7 +64,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
       } else {
         setSeqFeedback({
           ok: false,
-          msg: 'Order mismatch — check dependencies, scope, or transaction sequence and try again.',
+          msg: `Order mismatch starting at step #${firstWrongIdx + 1} — use the ↑/↓ buttons to adjust dependencies or transaction sequence!`,
         });
         onMistake();
       }
@@ -61,7 +77,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
             <Code2 className="h-4 w-4" />
             Code &amp; Logic Assembler ({challenge.language})
           </div>
-          <p className="text-sm text-slate-200 sm:text-base">{challenge.prompt}</p>
+          <RichText text={challenge.prompt} className="text-sm text-slate-200 sm:text-base" />
           {challenge.contextCode && (
             <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-800 bg-surface-950 p-3 font-mono text-xs text-slate-300">
               <code>{challenge.contextCode}</code>
@@ -78,7 +94,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
             <div className="space-y-2">
               {remainingBlocks.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">
-                  All blocks placed! Click Run &amp; Verify.
+                  All blocks placed! Reorder with ↑/↓ if needed, then click Run &amp; Verify.
                 </div>
               ) : (
                 remainingBlocks.map((b) => (
@@ -103,7 +119,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
           <div className="glass-panel p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
-                Your Execution Order (Click to Remove)
+                Your Execution Order (↑/↓ Reorder · × Remove)
               </span>
               <button
                 type="button"
@@ -123,20 +139,46 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
                 </div>
               ) : (
                 assembledBlocks.map((b, idx) => (
-                  <button
+                  <div
                     key={b.id}
-                    type="button"
-                    onClick={() => {
-                      setSeqFeedback(null);
-                      setAssembledIds((prev) => prev.filter((x) => x !== b.id));
-                    }}
-                    className="flex w-full items-start gap-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 p-2.5 text-left font-mono text-xs text-cyan-100 transition hover:border-rose-400/60"
+                    className="flex w-full items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 p-2.5 font-mono text-xs text-cyan-100"
                   >
                     <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">
                       {idx + 1}
                     </span>
                     <span className="flex-1">{b.code}</span>
-                  </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveBlock(idx, -1)}
+                        className="rounded p-1 hover:bg-cyan-500/20 disabled:opacity-30"
+                        title="Move up"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === assembledBlocks.length - 1}
+                        onClick={() => moveBlock(idx, 1)}
+                        className="rounded p-1 hover:bg-cyan-500/20 disabled:opacity-30"
+                        title="Move down"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSeqFeedback(null);
+                          setAssembledIds((prev) => prev.filter((x) => x !== b.id));
+                        }}
+                        className="rounded p-1 hover:bg-rose-500/25 hover:text-rose-300"
+                        title="Remove"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
                 ))
               )}
             </div>
@@ -196,9 +238,9 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
               }`}
             >
               {seqFeedback.ok ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
               ) : (
-                <XCircle className="h-4 w-4 text-rose-300" />
+                <XCircle className="h-4 w-4 shrink-0 text-rose-300" />
               )}
               {seqFeedback.msg}
             </div>
@@ -211,9 +253,11 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
   // Debug sub-mode
   const handleVerifyDebug = () => {
     if (selectedLine !== challenge.bugLineNum) {
+      const clickedCode =
+        challenge.lines.find((l) => l.num === selectedLine)?.code.trim() || '';
       setDebugFeedback({
         ok: false,
-        msg: `Line ${selectedLine ?? '?'} is not the root bug/bottleneck. Inspect each line carefully!`,
+        msg: `Line ${selectedLine ?? '?'} (\`${clickedCode}\`) is safe — inspect the other lines for the root bug or bottleneck!`,
       });
       onMistake();
       return;
@@ -241,13 +285,18 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
           <Bug className="h-4 w-4" />
           Bug &amp; Bottleneck Hunter ({challenge.language})
         </div>
-        <p className="text-sm text-slate-200 sm:text-base">{challenge.prompt}</p>
+        <RichText text={challenge.prompt} className="text-sm text-slate-200 sm:text-base" />
       </div>
 
       {/* Step 1: Click buggy line */}
-      <div className="overflow-hidden rounded-2xl border border-slate-700 bg-surface-950">
-        <div className="border-b border-slate-800 bg-surface-900 px-4 py-2 text-xs font-semibold text-slate-400">
-          Step 1: Click the buggy or bottleneck line
+      <div className="terminal-dark overflow-hidden rounded-2xl border border-slate-700 bg-slate-950">
+        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400">
+          <span>Step 1: Click the buggy or bottleneck line</span>
+          {selectedLine !== null && (
+            <span className="rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[11px] text-rose-300">
+              Selected: Line {selectedLine}
+            </span>
+          )}
         </div>
         <div className="divide-y divide-slate-800/50 font-mono text-xs sm:text-sm">
           {challenge.lines.map((line) => {
@@ -262,8 +311,8 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
                 }}
                 className={`flex w-full items-center gap-4 px-4 py-2.5 text-left transition ${
                   active
-                    ? 'bg-rose-500/20 text-rose-100'
-                    : 'text-slate-200 hover:bg-surface-800/70'
+                    ? 'bg-rose-500/25 text-white'
+                    : 'text-slate-200 hover:bg-slate-800/70'
                 }`}
               >
                 <span className="w-6 shrink-0 text-right text-slate-500">{line.num}</span>
@@ -277,7 +326,7 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
       {/* Step 2: Pick the patch */}
       <div className="glass-card p-5">
         <div className="mb-3 text-xs font-bold uppercase tracking-wider text-cyan-300">
-          Step 2: Choose the right fix
+          Step 2: Choose the production-grade fix
         </div>
         <div className="space-y-2.5">
           {challenge.fixes.map((fix) => (
@@ -312,18 +361,18 @@ export function CodeLabEngine({ challenge, onSuccess, onMistake }: CodeLabEngine
 
           {debugFeedback && (
             <div
-              className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs sm:text-sm ${
+              className={`flex flex-1 items-center gap-2 rounded-xl border px-4 py-2.5 text-xs sm:text-sm ${
                 debugFeedback.ok
                   ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-100'
                   : 'border-rose-500/40 bg-rose-500/15 text-rose-100'
               }`}
             >
               {debugFeedback.ok ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
               ) : (
-                <XCircle className="h-4 w-4 text-rose-300" />
+                <XCircle className="h-4 w-4 shrink-0 text-rose-300" />
               )}
-              {debugFeedback.msg}
+              <RichText text={debugFeedback.msg} />
             </div>
           )}
         </div>
