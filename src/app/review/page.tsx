@@ -16,10 +16,11 @@ import { ALL_LEVELS } from '@/data/curriculum';
 import { TRACKS } from '@/data/tracks';
 import { useProgress } from '@/context/ProgressContext';
 import { TIER_STYLES } from '@/lib/theme';
+import { playSfx } from '@/lib/sfx';
 import { RichText } from '@/components/RichText';
 
 export default function ReviewPage() {
-  const { getLevelProgress } = useProgress();
+  const { progress, getLevelProgress, recordReviewClear } = useProgress();
   const [filterTrack, setFilterTrack] = useState<string>('all');
   const [cardIdx, setCardIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -42,6 +43,8 @@ export default function ReviewPage() {
   const current = deck[cardIdx % Math.max(1, deck.length)];
 
   const handleNext = () => {
+    playSfx('correct', progress.sfxEnabled);
+    recordReviewClear();
     setRevealed(false);
     setCardIdx((i) => (i + 1) % deck.length);
   };

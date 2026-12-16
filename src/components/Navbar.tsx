@@ -16,24 +16,33 @@ import {
   Check,
   Sun,
   Moon,
+  Compass,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useProgress } from '@/context/ProgressContext';
 import { useTheme } from '@/context/ThemeContext';
 import { getPlayerRank } from '@/lib/theme';
+import { getHeroClass } from '@/data/rpg';
+import { playSfx } from '@/lib/sfx';
+import { HeroProfileDrawer } from '@/components/HeroProfileDrawer';
 
 export function Navbar() {
   const {
     progress,
     toggleFreeExplore,
+    toggleSfx,
     exportProgressJson,
     importProgressJson,
     resetProgress,
   } = useProgress();
   const { theme, toggleTheme } = useTheme();
   const [showDataModal, setShowDataModal] = useState(false);
+  const [showHeroDrawer, setShowHeroDrawer] = useState(false);
   const [importText, setImportText] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const rank = getPlayerRank(progress.xp);
+  const hero = getHeroClass(progress.heroClass);
 
   const handleCopyExport = async () => {
     const json = exportProgressJson();
@@ -75,7 +84,7 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-surface-950/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           {/* Brand */}
           <Link href="/" className="group flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 shadow-lg shadow-cyan-500/20 transition-transform group-hover:scale-105">
@@ -89,13 +98,23 @@ export function Navbar() {
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Lesson Mode + Game Mode · Basic → Advanced
+                Learning Journeys · Boss Battles · Lesson + Game Mode
               </p>
             </div>
           </Link>
 
           {/* HUD Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* Career Journeys */}
+            <Link
+              href="/journeys/"
+              className="flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
+              title="Curated Cross-Track Career Learning Journeys"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Journeys</span>
+            </Link>
+
             {/* Quick Review */}
             <Link
               href="/review/"
@@ -129,22 +148,45 @@ export function Navbar() {
 
             {/* Streak */}
             <div
-              className="flex items-center gap-1 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300"
+              className="hidden items-center gap-1 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300 sm:flex"
               title="Daily learning streak"
             >
               <Flame className="h-3.5 w-3.5 text-amber-400" />
               <span>{progress.streakDays}d</span>
             </div>
 
-            {/* XP & Level */}
-            <div
-              className="flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1.5 text-xs"
-              title={`${rank.title} — ${progress.xp} / ${rank.nextXp} XP`}
+            {/* Hero Profile / XP & Level Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('click', progress.sfxEnabled);
+                setShowHeroDrawer(true);
+              }}
+              className="flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-xs transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
+              title={`${hero.name} (${rank.title}) — Click to open Hero Profile & Relics`}
             >
               <Zap className="h-3.5 w-3.5 text-cyan-400" />
               <span className="font-bold text-cyan-200">{progress.xp} XP</span>
               <span className="hidden text-slate-400 md:inline">· Lv.{rank.level}</span>
-            </div>
+            </button>
+
+            {/* SFX Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                toggleSfx();
+                if (!progress.sfxEnabled) playSfx('click', true);
+              }}
+              className="rounded-lg border border-slate-700 bg-surface-800/80 p-1.5 text-slate-300 transition hover:border-cyan-500/60 hover:text-cyan-300"
+              title={progress.sfxEnabled ? 'Mute Game SFX' : 'Enable Game SFX'}
+              aria-label={progress.sfxEnabled ? 'Mute Game SFX' : 'Enable Game SFX'}
+            >
+              {progress.sfxEnabled ? (
+                <Volume2 className="h-4 w-4 text-cyan-400" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-slate-500" />
+              )}
+            </button>
 
             {/* Dark / Light Theme Toggle */}
             <button
@@ -176,6 +218,9 @@ export function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* Hero Profile & Relics Drawer */}
+      {showHeroDrawer && <HeroProfileDrawer onClose={() => setShowHeroDrawer(false)} />}
 
       {/* Progress Backup/Import Modal */}
       {showDataModal && (
@@ -236,7 +281,7 @@ export function Navbar() {
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               rows={5}
-              placeholder='Paste exported JSON here...'
+              placeholder="Paste exported JSON here..."
               className="w-full rounded-xl border border-slate-700 bg-surface-950 p-3 font-mono text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
             />
             <div className="mt-3 flex items-center justify-between gap-3">

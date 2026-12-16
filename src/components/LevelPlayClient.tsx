@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, Gamepad2, Star, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Gamepad2, Star, CheckCircle2, Compass } from 'lucide-react';
 import { LearningMode, Level, TrackMeta } from '@/types/curriculum';
 import { useProgress } from '@/context/ProgressContext';
 import { TIER_STYLES } from '@/lib/theme';
+import { getJourneyById, getNextLevelInJourney } from '@/data/journeys';
+import { getLevelById } from '@/data/curriculum';
 import { LessonPlayer } from '@/components/LessonPlayer';
 import { GameShell } from '@/components/GameShell';
 
@@ -21,6 +23,7 @@ export function LevelPlayClient({
   const { getLevelProgress, completeLesson, completeGame, setLastVisitedLevel } = useProgress();
   const lp = getLevelProgress(level.id);
   const [mode, setMode] = useState<LearningMode>('lesson');
+  const [journeyId, setJourneyId] = useState<string | null>(null);
   const tierStyle = TIER_STYLES[level.tier];
 
   useEffect(() => {
@@ -30,24 +33,50 @@ export function LevelPlayClient({
     if (requested === 'game' || requested === 'lesson') {
       setMode(requested);
     }
+    const jId = params.get('journey');
+    setJourneyId(jId);
   }, [level.id, setLastVisitedLevel]);
+
+  const activeJourney = journeyId ? getJourneyById(journeyId) : undefined;
+  const resolvedNextLevel = activeJourney
+    ? (() => {
+        const nextId = getNextLevelInJourney(activeJourney, level.id);
+        return nextId ? getLevelById(nextId) : undefined;
+      })()
+    : nextLevel;
 
   return (
     <div className="space-y-6">
       {/* Breadcrumb + Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link
-            href={`/track/${track.id}/`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-cyan-300"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to {track.title}
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {activeJourney ? (
+              <Link
+                href={`/journey/${activeJourney.id}/`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/20"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                Back to {activeJourney.shortTitle} Journey
+              </Link>
+            ) : null}
+            <Link
+              href={`/track/${track.id}/`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-cyan-300"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {track.title}
+            </Link>
+          </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
             <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tierStyle.badge}`}>
               {tierStyle.label} · Step {level.order}
             </span>
+            {lp.bestRank && (
+              <span className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-black text-amber-300">
+                Best: {lp.bestRank}
+              </span>
+            )}
             <h1 className="text-xl font-extrabold text-white sm:text-2xl">{level.title}</h1>
           </div>
           <p className="mt-1 text-xs text-slate-400 sm:text-sm">{level.subtitle}</p>
@@ -109,8 +138,10 @@ export function LevelPlayClient({
       ) : (
         <GameShell
           level={level}
-          nextLevel={nextLevel}
-          onCompleteGame={(stars) => completeGame(level.id, stars, level.xpReward)}
+          nextLevel={resolvedNextLevel}
+          journeyId={activeJourney?.id ?? null}
+          journeyTitle={activeJourney?.shortTitle ?? null}
+          onCompleteGame={(stars, meta) => completeGame(level.id, stars, level.xpReward, meta)}
           onSwitchToLesson={() => setMode('lesson')}
         />
       )}

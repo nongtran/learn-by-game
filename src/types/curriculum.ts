@@ -244,12 +244,56 @@ export interface TrackMeta {
   skills: string[];
 }
 
+export type HeroClassId = 'architect' | 'debugger' | 'sre' | 'ai-mage';
+
+export type ArcadeRank = 'S' | 'A' | 'B' | 'C';
+
+export interface DailyQuestProgress {
+  date: string; // YYYY-MM-DD
+  gameClears: number;
+  flawlessClears: number;
+  bossOrReviewClears: number;
+  claimedIds: string[];
+}
+
+export interface JourneyChapter {
+  id: string;
+  title: string;
+  subtitle: string;
+  levelIds: string[];
+  chestId: string;
+  chestRewardXp: number;
+  chestRelicId?: string;
+  bossId: string;
+  bossName: string;
+  bossTitle: string;
+  bossTaunt: string;
+  bossRewardXp: number;
+  bossRelicId?: string;
+}
+
+export interface CareerJourney {
+  id: string;
+  title: string;
+  shortTitle: string;
+  roleTag: string;
+  tagline: string;
+  description: string;
+  accent: TrackMeta['accent'];
+  icon: string;
+  estimatedHours: number;
+  completionRelicId: string;
+  chapters: JourneyChapter[];
+}
+
 export interface LevelProgress {
   lessonCompleted: boolean;
   gameStars: 0 | 1 | 2 | 3;
   bestXp: number;
   attempts: number;
   lastPlayedAt: string;
+  bestTimeSec?: number;
+  bestRank?: ArcadeRank;
 }
 
 export interface UserProgress {
@@ -260,4 +304,10 @@ export interface UserProgress {
   freeExplore: boolean;
   lastVisitedLevelId: string | null;
   levels: Record<string, LevelProgress>;
+  heroClass: HeroClassId;
+  sfxEnabled: boolean;
+  claimedChests: string[];
+  defeatedBosses: string[];
+  unlockedRelics: string[];
+  dailyQuests: DailyQuestProgress;
 }

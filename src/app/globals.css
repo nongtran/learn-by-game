@@ -177,3 +177,54 @@ html:not(.dark) .terminal-dark .text-rose-300 {
 html:not(.dark) .terminal-dark .text-amber-300 {
   color: rgb(252 211 77);
 }
+
+/* Game Feel & Learning Journey Micro-Animations */
+@keyframes dq-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes dq-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes dq-pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  65% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dq-pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.75; }
+  70% { transform: scale(1.32); opacity: 0; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+
+@keyframes dq-confetti-fall {
+  0% { transform: translateY(-10px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(110px) rotate(320deg) scale(0.8); opacity: 0; }
+}
+
+.animate-dq-shake {
+  animation: dq-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-dq-float {
+  animation: dq-float 2.6s ease-in-out infinite;
+}
+
+.animate-dq-pop {
+  animation: dq-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dq-pulse-ring {
+  animation: dq-pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.animate-dq-confetti {
+  animation: dq-confetti-fall 1.35s ease-out forwards;
+}
